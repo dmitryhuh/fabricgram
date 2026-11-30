@@ -13,6 +13,9 @@ import { checkImage, compressImage, imageExt } from "@/lib/images";
 import ImageViewer from "@/components/ImageViewer";
 import GiftMessage from "@/components/GiftMessage";
 import GiftModal from "@/components/GiftModal";
+import NameBadges from "@/components/NameBadges";
+import { PINNED_SELECT, PinnedGift } from "@/lib/gifts";
+import type { Badge } from "@/lib/posts";
 import {
   MAX_LEN,
   MESSAGE_BUCKET,
@@ -33,6 +36,8 @@ type Other = {
   username: string;
   display_name: string | null;
   avatar_url: string | null;
+  badge: Badge | null;
+  pinned: PinnedGift | null
 };
 
 export default function ChatPage() {
@@ -86,7 +91,7 @@ export default function ChatPage() {
     const [p, m] = await Promise.all([
       supabase
         .from("profiles")
-        .select("id, username, display_name, avatar_url")
+        .select(`id, username, display_name, avatar_url, badge, ${PINNED_SELECT}`)
         .eq("id", otherId)
         .maybeSingle(),
       supabase
@@ -107,7 +112,7 @@ export default function ChatPage() {
     const urls = await signImages(rows.flatMap((r) => (r.image_path ? [r.image_path] : [])));
 
     stickRef.current = true;
-    setOther(p.data as Other);
+    setOther(p.data as unknown as Other);
     setMessages(rows);
     setSigned(urls);
     setHasMore((m.data ?? []).length === PAGE);
@@ -329,10 +334,11 @@ export default function ChatPage() {
           </Link>
           <Link href={`/u/${other.username}`} className="flex min-w-0 items-center gap-3 pl-1">
             <Avatar url={other.avatar_url} name={otherName} size={40} />
-            <div className="min-w-0">
-              <p className="truncate font-semibold leading-tight">{otherName}</p>
-              <p className="truncate text-xs text-muted">@{other.username}</p>
-            </div>
+              <div className="flex min-w-0 items-center gap-1">
+                <p className="truncate font-semibold leading-tight">{otherName}</p>
+                <NameBadges badge={other.badge} gift={other.pinned} size={16} />
+                <p className="truncate text-xs text-muted">@{other.username}</p>
+              </div>
           </Link>
         </div>
       </header>

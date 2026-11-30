@@ -53,6 +53,8 @@ export default function GiftShop({ recipient = null, onClose, onBought }: Props)
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // номер карточки, у которой сейчас играет анимация (по очереди, сверху вниз)
+  const [playing, setPlaying] = useState(0);
 
   useEffect(() => {
     supabase.rpc("conversation_list").then(({ data }) => {
@@ -73,7 +75,18 @@ export default function GiftShop({ recipient = null, onClose, onBought }: Props)
     });
   }, [me.id]);
 
-  const term = q.trim().replace(/[%,()*\\"_@]/g, "");
+  // очередь: раскупленные пропускаем, от зависания страхует таймер 6 секунд
+  useEffect(() => {
+    if (!to || !cols || playing >= cols.length) return;
+    const soldOut = cols[playing].supply - cols[playing].sold <= 0;
+    const t = setTimeout(
+      () => setPlaying((p) => (p === playing ? playing + 1 : p)),
+      soldOut ? 0 : 6000
+    );
+    return () => clearTimeout(t);
+  }, [to, cols, playing]);
+
+  const term = q.trim().replace(/[%,()*\\"@]/g, "");
 
   useEffect(() => {
     if (term.length < 2) return;
@@ -96,6 +109,11 @@ export default function GiftShop({ recipient = null, onClose, onBought }: Props)
   }, [term, me.id]);
 
   const current = cols?.find((c) => c.id === sel) ?? null;
+
+  function pickPerson(r: Recipient) {
+    setPlaying(0);
+    setTo(r);
+  }
 
   async function buy() {
     if (!current || !to) return;
@@ -132,9 +150,9 @@ export default function GiftShop({ recipient = null, onClose, onBought }: Props)
           </div>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-          {term.length < 2 && <Person r={self} sub="Подарок в свою коллекцию" onPick={setTo} />}
+          {term.length < 2 && <Person r={self} sub="Подарок в свою коллекцию" onPick={pickPerson} />}
           {list.map((r) => (
-            <Person key={r.username} r={r} sub={`@${r.username}`} onPick={setTo} />
+            <Person key={r.username} r={r} sub={`@${r.username}`} onPick={pickPerson} />
           ))}
           {term.length >= 2 && list.length === 0 && (
             <p className="py-8 text-center text-sm text-muted">Никого не нашли.</p>
@@ -173,25 +191,31 @@ export default function GiftShop({ recipient = null, onClose, onBought }: Props)
           <p className="py-10 text-center text-muted">Подарков пока нет в продаже.</p>
         )}
         <div className="grid grid-cols-3 gap-2">
-          {cols?.map((c) => {
+          {cols?.map((c, i) => {
             const left = c.supply - c.sold;
+            const on = sel === c.id;
             return (
               <button
                 key={c.id}
                 disabled={left <= 0}
                 onClick={() => setSel(c.id)}
-                className={`overflow-hidden rounded-xl border bg-white text-left transition disabled:opacity-50 ${
-                  sel === c.id ? "border-ink ring-2 ring-ink" : "border-line hover:shadow-md"
+                className={`relative flex flex-col overflow-hidden rounded-2xl border bg-brand-soft p-1 text-left transition active:scale-[0.97] disabled:opacity-50 ${
+                  on ? "border-ink ring-2 ring-ink" : "border-line"
                 }`}
               >
-                <GiftArt model={c.base} className="!rounded-none" />
-                <div className="px-2 py-1.5">
-                  <p className="truncate text-xs font-semibold">{c.name}</p>
-                  <p className="text-[11px] text-muted">
-                    {left > 0 ? `${fmtStars(left)} из ${fmtStars(c.supply)}` : "Раскуплено"}
-                  </p>
-                  <p className="text-xs font-semibold">{fmtStars(c.price)} ★</p>
-                </div>
+                <GiftArt
+                  model={c.base}
+                  animate={i === playing && left > 0}
+                  onDone={() => setPlaying((p) => (p === i ? i + 1 : p))}
+                  className="!rounded-xl"
+                />
+                <span className="absolute right-2 top-2 rounded-full bg-black/30 px-1.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+                  {left > 0 ? `${fmtStars(left)} из ${fmtStars(c.supply)}` : "Раскуплено"}
+                </span>
+                <p className="mt-1.5 truncate px-1 text-center text-xs font-semibold">{c.name}</p>
+                <span className="mx-auto mb-1 mt-1 rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white">
+                  {fmtStars(c.price)} ★
+                </span>
               </button>
             );
           })}

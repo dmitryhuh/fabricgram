@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Building2,
   Search,
   Bell,
   MessageCircle,
@@ -12,6 +11,7 @@ import {
   Wallet,
   Settings,
   ShieldCheck,
+  Newspaper,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
@@ -81,6 +81,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") router.replace("/login");
+    });
+    return () => data.subscription.unsubscribe();
+  }, [router]);
 
   useEffect(() => {
     if (!myId) return;
@@ -224,7 +231,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const profileHref = `/u/${me.username}`;
 
   const base: Item[] = [
-    { key: "feed", href: "/feed", label: "Лента", icon: Building2 },
+    { key: "feed", href: "/feed", label: "Лента", icon: Newspaper },
     { key: "search", href: "/search", label: "Поиск", icon: Search },
     { key: "chats", href: "/messages", label: "Чаты", icon: MessageCircle, badge: unreadMsgs },
     { key: "notifications", href: "/notifications", label: "Уведомления", icon: Bell, badge: unread },

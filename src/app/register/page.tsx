@@ -11,8 +11,7 @@ import PasswordInput from "@/components/PasswordInput";
 import BirthDatePicker from "@/components/BirthDatePicker";
 import OtpForm from "@/components/OtpForm";
 import { birthError } from "@/lib/birthday";
-import { USERNAME_HINT, USERNAME_RE } from "@/lib/username";
-
+import { USERNAME_HINT, USERNAME_RE, isUsernameTaken } from "@/lib/username";
 
 function friendlyError(msg: string) {
   const m = msg.toLowerCase();
@@ -41,21 +40,23 @@ export default function RegisterPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [agree, setAgree] = useState(false);
 
   const [check, setCheck] = useState<{ name: string; taken: boolean } | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) router.replace("/feed");
+    });
+  }, [router]);
+
   // проверка занятости логина прямо во время ввода
   useEffect(() => {
     if (!USERNAME_RE.test(username)) return;
     const t = setTimeout(async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("username", username)
-        .maybeSingle();
-      setCheck({ name: username, taken: !!data });
+      setCheck({ name: username, taken: await isUsernameTaken(username) });
     }, 400);
     return () => clearTimeout(t);
   }, [username]);
@@ -95,15 +96,14 @@ export default function RegisterPage() {
       setError(`Логин: ${USERNAME_HINT}`);
       return;
     }
+    if (!agree) {
+      setError("Примите Условия использования и Политику конфиденциальности");
+      return;
+    }
 
     setLoading(true);
 
-    const { data: taken } = await supabase
-      .from("profiles")
-      .select("id")
-      .eq("username", username)
-      .maybeSingle();
-    if (taken) {
+    if (await isUsernameTaken(username)) {
       setLoading(false);
       setError("Этот логин уже занят");
       return;
@@ -118,7 +118,12 @@ export default function RegisterPage() {
       email,
       password,
       options: {
-        data: { username, display_name: displayName, birth_date: birth },
+        data: {
+          username,
+          display_name: displayName,
+          birth_date: birth,
+          terms_accepted_at: new Date().toISOString(),
+        },
       },
     });
     setLoading(false);
@@ -246,9 +251,28 @@ export default function RegisterPage() {
               minLength={6}
             />
 
+            <label className="flex items-start gap-2 px-1 text-sm text-muted">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 shrink-0"
+                checked={agree}
+                onChange={(e) => setAgree(e.target.checked)}
+              />
+              <span>
+                Я принимаю{" "}
+                <Link href="/terms" target="_blank" className="text-ink underline">
+                  Условия использования
+                </Link>{" "}
+                и{" "}
+                <Link href="/privacy" target="_blank" className="text-ink underline">
+                  Политику конфиденциальности
+                </Link>
+              </span>
+            </label>
+
             {error && <p className="text-sm text-red-500">{error}</p>}
 
-            <button disabled={loading} className="btn-primary w-full py-3">
+            <button disabled={loading || !agree} className="btn-primary w-full py-3">
               {loading ? "Создаём..." : "Создать аккаунт"}
             </button>
             <button

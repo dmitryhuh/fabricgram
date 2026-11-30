@@ -1,4 +1,6 @@
 import Logo from "@/components/Logo";
+import Link from "next/link";
+import { LEGAL_LINKS } from "@/lib/legal";
 
 export default function AuthLayout({
   title,
@@ -22,6 +24,13 @@ export default function AuthLayout({
         {title && <h1 className="mb-6 text-center text-xl font-bold">{title}</h1>}
         {children}
       </div>
+      <nav className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted">
+        {LEGAL_LINKS.map((l) => (
+          <Link key={l.href} href={l.href} className="hover:text-ink hover:underline">
+            {l.label}
+          </Link>
+        ))}
+      </nav>
     </main>
   );
 }

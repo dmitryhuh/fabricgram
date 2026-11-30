@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { AnimationItem } from "lottie-web";
 import { GiftBackdrop, GiftModel, GiftPattern, giftUrl } from "@/lib/gifts";
-import { PATTERN_POINTS } from "@/lib/giftPatterns"
+import { PATTERN_POINTS } from "@/lib/giftPatterns";
 
 async function loadLottie() {
   return (await import("lottie-web/build/player/lottie_light")).default;
@@ -94,8 +94,9 @@ type Props = {
   model: GiftModel | null;
   backdrop?: GiftBackdrop | null;
   pattern?: GiftPattern | null;
-  animate?: boolean; // живая анимация (только в открытой карточке)
+  animate?: boolean; // живая анимация
   loop?: boolean; // по умолчанию играет один раз
+  onDone?: () => void; // анимация доиграла или не загрузилась
   className?: string;
 };
 
@@ -105,12 +106,18 @@ export default function GiftArt({
   pattern = null,
   animate = false,
   loop = false,
+  onDone,
   className = "",
 }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const live = useRef<HTMLDivElement>(null);
+  const doneRef = useRef(onDone);
   const [readyPath, setReadyPath] = useState<string | null>(null);
   const [snapState, setSnapState] = useState<{ path: string; url: string } | null>(null);
+
+  useEffect(() => {
+    doneRef.current = onDone;
+  });
 
   const path = model?.lottie_path ?? null;
   const png = model?.png_path ?? null;
@@ -144,23 +151,27 @@ export default function GiftArt({
     if (!animate || !path || !live.current) return;
     let dead = false;
     let anim = null as AnimationItem | null;
-    loadCanvas().then((lottie) => {
-      if (dead || !live.current) return;
-      const settings = {
-        clearCanvas: true,
-        progressiveLoad: true,
-        dpr: Math.min(window.devicePixelRatio || 1, 2),
-      };
-      anim = lottie.loadAnimation({
-        container: live.current,
-        renderer: "canvas",
-        loop,
-        autoplay: true,
-        path: giftUrl(path),
-        rendererSettings: settings,
-      });
-      anim.addEventListener("DOMLoaded", () => setReadyPath(path));
-    });
+    loadCanvas()
+      .then((lottie) => {
+        if (dead || !live.current) return;
+        const settings = {
+          clearCanvas: true,
+          progressiveLoad: true,
+          dpr: Math.min(window.devicePixelRatio || 1, 2),
+        };
+        anim = lottie.loadAnimation({
+          container: live.current,
+          renderer: "canvas",
+          loop,
+          autoplay: true,
+          path: giftUrl(path),
+          rendererSettings: settings,
+        });
+        anim.addEventListener("DOMLoaded", () => setReadyPath(path));
+        anim.addEventListener("complete", () => doneRef.current?.());
+        anim.addEventListener("data_failed", () => doneRef.current?.());
+      })
+      .catch(() => doneRef.current?.());
     return () => {
       dead = true;
       anim?.destroy();

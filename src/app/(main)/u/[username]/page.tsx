@@ -3,7 +3,7 @@
 import { Dispatch, SetStateAction, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { Cake, EyeOff } from "lucide-react";
+import { Cake, EyeOff, MessageCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { useMe } from "@/components/MeContext";
 import Avatar from "@/components/Avatar";
@@ -58,6 +58,7 @@ export default function ProfilePage() {
   const [tab, setTab] = useState<Tab>("posts");
   const [followers, setFollowers] = useState(0);
   const [following, setFollowing] = useState(0);
+  const [postsTotal, setPostsTotal] = useState(0);
   const [isFollowing, setIsFollowing] = useState(false);
   const [aliases, setAliases] = useState<string[]>([]);
   const [giftOpen, setGiftOpen] = useState<string | null>(null);
@@ -94,7 +95,7 @@ export default function ProfilePage() {
     setProfile(p);
 
     const mine = p.id === me.id;
-    const [a, b, c, d, e, f, g] = await Promise.all([
+    const [a, b, c, d, e, f, g, h] = await Promise.all([
       supabase.from("follows").select("*", { count: "exact", head: true }).eq("following_id", p.id),
       supabase.from("follows").select("*", { count: "exact", head: true }).eq("follower_id", p.id),
       supabase
@@ -123,11 +124,13 @@ export default function ProfilePage() {
             .limit(50)
         : Promise.resolve({ data: [] }),
       supabase.from("profile_aliases").select("alias").eq("user_id", p.id).order("created_at"),
+      supabase.from("posts").select("*", { count: "exact", head: true }).eq("author_id", p.id),
     ]);
 
     setAliases((g.data ?? []).map((r) => r.alias));
     setFollowers(a.count ?? 0);
     setFollowing(b.count ?? 0);
+    setPostsTotal(h.count ?? 0);
     setIsFollowing((c.count ?? 0) > 0);
     setPosts(await withLiked((d.data ?? []) as unknown as RawPost[], me.id));
     setReposts(await fromJoin(e.data, me.id, true));
@@ -251,26 +254,29 @@ export default function ProfilePage() {
                 Редактировать
               </Link>
             ) : (
-              <div className="hidden gap-2 sm:flex">
-                <button onClick={openChat} className={`btn-ghost ${SIDE_BTN}`}>
-                  Написать
-                </button>
-                {followBtn(SIDE_BTN)}
-              </div>
+              <>
+                <div className="flex items-center gap-2 sm:hidden">
+                  <button
+                    onClick={openChat}
+                    aria-label="Написать"
+                    className="btn-ghost grid h-9 w-9 place-items-center !p-0"
+                  >
+                    <MessageCircle size={18} />
+                  </button>
+                  {followBtn("h-9 !px-3 !py-0 !text-[13px]")}
+                </div>
+                <div className="hidden gap-2 sm:flex">
+                  <button onClick={openChat} className={`btn-ghost ${SIDE_BTN}`}>
+                    Написать
+                  </button>
+                  {followBtn(SIDE_BTN)}
+                </div>
+              </>
             )}
           </div>
 
-          {!isMe && (
-            <div className="mt-4 flex gap-2 sm:hidden">
-              <button onClick={openChat} className="btn-ghost h-10 flex-1 !py-0 !text-sm">
-                Написать
-              </button>
-              {followBtn("h-10 flex-1 !py-0 !text-sm")}
-            </div>
-          )}
-
           <div className="mt-4">
-            <h1 className="flex items-center gap-2 text-2xl font-bold">
+            <h1 className="flex min-w-0 items-center gap-2 text-2xl font-bold">
               <span className="min-w-0 truncate">
                 <EmojiText text={name} />
               </span>
@@ -279,6 +285,7 @@ export default function ProfilePage() {
                 gift={profile.pinned}
                 size={22}
                 onGift={setGiftOpen}
+                info
               />
             </h1>
             <p className="text-muted">@{profile.username}</p>
@@ -305,28 +312,31 @@ export default function ProfilePage() {
               </p>
             )}
             <p className="mt-4 text-sm text-muted">
-              <b className="text-ink">{followers}</b> подписчиков ·{" "}
-              <b className="text-ink">{following}</b> подписок ·{" "}
-              <b className="text-ink">{posts.length}</b> постов
+              <Link href={`/u/${profile.username}/follows?tab=followers`} className="hover:underline">
+                <b className="text-ink">{followers}</b> подписчиков
+              </Link>{" "}
+              ·{" "}
+              <Link href={`/u/${profile.username}/follows?tab=following`} className="hover:underline">
+                <b className="text-ink">{following}</b> подписок
+              </Link>{" "}
+              · <b className="text-ink">{postsTotal}</b> постов
             </p>
             {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
           </div>
         </div>
       </section>
 
-      <div className="flex justify-center gap-1 border-b border-line">
+      <div className="flex border-b border-line sm:justify-center">
         {tabs.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-5 py-2.5 text-sm font-medium transition ${
-              current === t.key
-                ? "border-ink text-ink"
-                : "border-transparent text-muted hover:text-ink"
+            className={`-mb-px inline-flex min-w-0 flex-1 items-center justify-center gap-1 border-b-2 px-1 py-2.5 text-[13px] font-medium transition sm:flex-none sm:px-5 sm:text-sm ${
+              current === t.key ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
             }`}
           >
-            {t.label}
-            {t.key === "saved" && <EyeOff size={15} />}
+            <span className="truncate">{t.label}</span>
+            {t.key === "saved" && <EyeOff size={14} className="shrink-0" />}
           </button>
         ))}
       </div>

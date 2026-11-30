@@ -155,6 +155,7 @@ export default function FeedPage() {
       return;
     }
     setText("");
+    if (areaRef.current) areaRef.current.style.height = "auto";
     clearFile();
     await loadPosts();
   }
@@ -173,6 +174,7 @@ export default function FeedPage() {
           <button
             key={key}
             onClick={() => {
+              if (key === tab) return;
               setLoading(true);
               setTab(key);
             }}
