@@ -9,6 +9,7 @@ import NameBadges from "@/components/NameBadges";
 import GiftModal from "@/components/GiftModal";
 import { Post, timeAgo } from "@/lib/posts";
 import ImageViewer from "@/components/ImageViewer";
+import ReportButton from "@/components/ReportButton";
 
 type Props = {
   post: Post;
@@ -203,6 +204,7 @@ export default function PostCard({
             >
               <Bookmark size={18} className={post.bookmarked ? "fill-current" : ""} />
             </button>
+            {post.author_id !== myId && <ReportButton postId={post.id} />}
           </div>
         </div>
       </div>

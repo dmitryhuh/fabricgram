@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { Gift } from "lucide-react";
 import type { AnimationItem } from "lottie-web";
 import { GiftBackdrop, GiftModel, GiftPattern, giftUrl } from "@/lib/gifts";
 import { PATTERN_POINTS } from "@/lib/giftPatterns";
@@ -9,13 +10,33 @@ async function loadLottie() {
   return (await import("lottie-web/build/player/lottie_light")).default;
 }
 
-async function loadCanvas() {
-  return (await import("lottie-web/build/player/lottie_canvas")).default;
+// JSON анимации скачивается один раз; в кэше не больше 24 файлов
+const dataCache = new Map<string, Promise<unknown>>();
+function getData(path: string): Promise<unknown> {
+  const hit = dataCache.get(path);
+  if (hit) {
+    dataCache.delete(path);
+    dataCache.set(path, hit);
+    return hit;
+  }
+  const p = fetch(giftUrl(path)).then((r) => {
+    if (!r.ok) throw new Error(`${r.status}`);
+    return r.json();
+  });
+  p.catch(() => dataCache.delete(path));
+  dataCache.set(path, p);
+  if (dataCache.size > 24) dataCache.delete(dataCache.keys().next().value as string);
+  return p;
 }
 
-// Снимки первого кадра для моделей без PNG: делаются по одному и запоминаются
+// Снимки первого кадра для моделей без PNG: делаются по одному, хранится не больше 60
 const snapshots = new Map<string, string>();
 let queue: Promise<unknown> = Promise.resolve();
+
+function remember(path: string, url: string) {
+  snapshots.set(path, url);
+  if (snapshots.size > 60) snapshots.delete(snapshots.keys().next().value as string);
+}
 
 function snapshot(path: string): Promise<string | null> {
   const hit = snapshots.get(path);
@@ -23,35 +44,34 @@ function snapshot(path: string): Promise<string | null> {
   const job = queue.then(async (): Promise<string | null> => {
     const again = snapshots.get(path);
     if (again) return again;
-    const lottie = await loadLottie();
+    const [lottie, data] = await Promise.all([loadLottie(), getData(path)]);
     const host = document.createElement("div");
     host.style.cssText =
       "position:fixed;left:-9999px;top:0;width:256px;height:256px;pointer-events:none";
     document.body.appendChild(host);
     let anim: AnimationItem | undefined;
     try {
-      anim = lottie.loadAnimation({
+      const a = lottie.loadAnimation({
         container: host,
         renderer: "svg",
         loop: false,
         autoplay: false,
-        path: giftUrl(path),
+        animationData: structuredClone(data),
       });
-      const a = anim;
-      await Promise.race([
-        new Promise<void>((resolve, reject) => {
-          a.addEventListener("DOMLoaded", () => resolve());
-          a.addEventListener("data_failed", () => reject(new Error("data_failed")));
-        }),
-        new Promise<void>((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000)),
-      ]);
+      anim = a;
+      await new Promise<void>((resolve, reject) => {
+        if (a.isLoaded) return resolve();
+        a.addEventListener("DOMLoaded", () => resolve());
+        a.addEventListener("data_failed", () => reject(new Error("data_failed")));
+        setTimeout(() => reject(new Error("timeout")), 8000);
+      });
       a.goToAndStop(0, true);
       const svg = host.querySelector("svg");
       if (!svg) return null;
       const url =
         "data:image/svg+xml;charset=utf-8," +
         encodeURIComponent(new XMLSerializer().serializeToString(svg));
-      snapshots.set(path, url);
+      remember(path, url);
       return url;
     } finally {
       anim?.destroy();
@@ -59,10 +79,13 @@ function snapshot(path: string): Promise<string | null> {
     }
   });
   queue = job.catch(() => null);
-  return job.catch(() => null);
+  return job.catch((e) => {
+    console.warn("[GiftArt] не удалось сделать снимок", path, e);
+    return null;
+  });
 }
 
-// Узор: PNG красится в цвет узора фона (как в Telegram), без PNG рисуются запасные фигуры
+// Узор: PNG красится в цвет узора фона (как в Telegram)
 function PatternLayer({ backdrop, pattern }: { backdrop: GiftBackdrop; pattern: GiftPattern }) {
   const id = "pm" + useId().replace(/[^a-zA-Z0-9]/g, "");
   if (!pattern.png_path) return null;
@@ -114,6 +137,8 @@ export default function GiftArt({
   const doneRef = useRef(onDone);
   const [readyPath, setReadyPath] = useState<string | null>(null);
   const [snapState, setSnapState] = useState<{ path: string; url: string } | null>(null);
+  const [snapFailed, setSnapFailed] = useState<string | null>(null);
+  const [liveFailed, setLiveFailed] = useState<string | null>(null);
 
   useEffect(() => {
     doneRef.current = onDone;
@@ -124,7 +149,7 @@ export default function GiftArt({
   const snap = path
     ? snapshots.get(path) ?? (snapState?.path === path ? snapState.url : null)
     : null;
-  const needSnap = !animate && !png && !!path && !snap;
+  const needSnap = !animate && !png && !!path && !snap && snapFailed !== path;
 
   // снимок делаем только когда карточка попала на экран
   useEffect(() => {
@@ -135,7 +160,9 @@ export default function GiftArt({
         if (!entry.isIntersecting) return;
         io.disconnect();
         snapshot(path).then((url) => {
-          if (!off && url) setSnapState({ path, url });
+          if (off) return;
+          if (url) setSnapState({ path, url });
+          else setSnapFailed(path);
         });
       },
       { rootMargin: "200px" }
@@ -147,39 +174,72 @@ export default function GiftArt({
     };
   }, [needSnap, path]);
 
+  // живая анимация через SVG-рендерер; вне экрана и на скрытой вкладке стоит на паузе
   useEffect(() => {
-    if (!animate || !path || !live.current) return;
+    const host = live.current;
+    if (!animate || !path || !host) return;
     let dead = false;
+    let finished = false;
     let anim = null as AnimationItem | null;
-    loadCanvas()
-      .then((lottie) => {
-        if (dead || !live.current) return;
-        const settings = {
-          clearCanvas: true,
-          progressiveLoad: true,
-          dpr: Math.min(window.devicePixelRatio || 1, 2),
-        };
-        anim = lottie.loadAnimation({
-          container: live.current,
-          renderer: "canvas",
+    let io = null as IntersectionObserver | null;
+
+    const fail = (why: unknown) => {
+      console.warn("[GiftArt] анимация не загрузилась", path, why);
+      if (!dead) setLiveFailed(path);
+      doneRef.current?.();
+    };
+    const onVis = () => {
+      if (!anim || finished) return;
+      if (document.hidden) anim.pause();
+      else anim.play();
+    };
+
+    Promise.all([loadLottie(), getData(path)])
+      .then(([lottie, data]) => {
+        if (dead) return;
+        host.replaceChildren();
+        const item = lottie.loadAnimation({
+          container: host,
+          renderer: "svg",
           loop,
           autoplay: true,
-          path: giftUrl(path),
-          rendererSettings: settings,
+          animationData: structuredClone(data),
+          rendererSettings: {
+            progressiveLoad: true,
+            hideOnTransparent: true,
+            preserveAspectRatio: "xMidYMid meet",
+          },
         });
-        anim.addEventListener("DOMLoaded", () => setReadyPath(path));
-        anim.addEventListener("complete", () => doneRef.current?.());
-        anim.addEventListener("data_failed", () => doneRef.current?.());
+        anim = item;
+        if (item.isLoaded) setReadyPath(path);
+        else item.addEventListener("DOMLoaded", () => !dead && setReadyPath(path));
+        item.addEventListener("complete", () => {
+          finished = true;
+          doneRef.current?.();
+        });
+        item.addEventListener("data_failed", () => fail("data_failed"));
+
+        io = new IntersectionObserver((entries) => {
+          if (!anim || finished) return;
+          if (entries[0].isIntersecting) anim.play();
+          else anim.pause();
+        });
+        io.observe(host);
+        document.addEventListener("visibilitychange", onVis);
       })
-      .catch(() => doneRef.current?.());
+      .catch(fail);
+
     return () => {
       dead = true;
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
       anim?.destroy();
     };
   }, [animate, path, loop]);
 
   const still = png ? giftUrl(png) : snap;
   const showStill = !!still && !(animate && readyPath === path);
+  const failed = !!path && !still && (snapFailed === path || liveFailed === path);
 
   const bg = backdrop
     ? `radial-gradient(circle at 50% 40%, ${backdrop.center_color}, ${backdrop.edge_color})`
@@ -198,10 +258,21 @@ export default function GiftArt({
           src={still}
           alt={model?.name ?? ""}
           draggable={false}
+          loading="lazy"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-contain p-3"
         />
       )}
       {animate && <div ref={live} className="absolute inset-0 p-3" />}
+      {failed && (
+        <div
+          className="absolute inset-0 grid place-items-center opacity-40"
+          style={{ color: backdrop?.text_color ?? "#71717A" }}
+          title={model?.name}
+        >
+          <Gift size={32} strokeWidth={1.5} />
+        </div>
+      )}
     </div>
   );
 }

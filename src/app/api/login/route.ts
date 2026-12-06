@@ -6,10 +6,19 @@ const MAX_PER_LOGIN = 5;
 const MAX_PER_IP = 30;
 
 export async function POST(req: Request) {
-  const { identifier, password } = await req.json();
+  let body: { identifier?: unknown; password?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Некорректный запрос" }, { status: 400 });
+  }
+  const { identifier, password } = body ?? {};
 
-  if (!identifier || !password) {
+  if (typeof identifier !== "string" || typeof password !== "string" || !identifier.trim() || !password) {
     return NextResponse.json({ error: "Заполните все поля" }, { status: 400 });
+  }
+  if (identifier.length > 254 || password.length > 200) {
+    return NextResponse.json({ error: "Неверный логин или пароль" }, { status: 401 });
   }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -20,9 +29,11 @@ export async function POST(req: Request) {
     auth: { persistSession: false },
   });
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-  const loginKey = `login:${String(identifier).trim().toLowerCase()}`;
-  const ipKey = `ip:${ip}`;
+  // если IP определить не удалось, общий лимит на «unknown» не ставим: он заблокировал бы всех сразу
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "";
+  const loginKey = `login:${identifier.trim().toLowerCase()}`;
+  const ipKey = ip ? `ip:${ip}` : null;
   const since = new Date(Date.now() - WINDOW_MIN * 60 * 1000).toISOString();
 
   async function countFails(key: string) {
@@ -34,7 +45,10 @@ export async function POST(req: Request) {
     return count ?? 0;
   }
 
-  const [byLogin, byIp] = await Promise.all([countFails(loginKey), countFails(ipKey)]);
+  const [byLogin, byIp] = await Promise.all([
+    countFails(loginKey),
+    ipKey ? countFails(ipKey) : Promise.resolve(0),
+  ]);
   if (byLogin >= MAX_PER_LOGIN || byIp >= MAX_PER_IP) {
     return NextResponse.json(
       { error: `Слишком много попыток. Попробуйте через ${WINDOW_MIN} минут.` },
@@ -43,8 +57,9 @@ export async function POST(req: Request) {
   }
 
   const fail = async () => {
-    await admin.from("login_attempts").insert([{ key: loginKey }, { key: ipKey }]);
-    // заодно чистим старые записи
+    await admin
+      .from("login_attempts")
+      .insert([{ key: loginKey }, ...(ipKey ? [{ key: ipKey }] : [])]);
     await admin
       .from("login_attempts")
       .delete()
@@ -53,9 +68,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Неверный логин или пароль" }, { status: 401 });
   };
 
-  let email = String(identifier).trim();
+  let email = identifier.trim();
 
-  // если это не почта, ищем почту по логину
   if (!email.includes("@")) {
     const { data: profile } = await admin
       .from("profiles")

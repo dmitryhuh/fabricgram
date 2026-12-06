@@ -1,3 +1,5 @@
+import { SITE } from "@/lib/legal";
+
 type Props = { size?: number; white?: boolean };
 
 export default function Logo({ size = 36, white = false }: Props) {
@@ -7,7 +9,7 @@ export default function Logo({ size = 36, white = false }: Props) {
       src={white ? "/logo-white.svg" : "/logo.svg"}
       height={size}
       style={{ height: size, width: "auto" }}
-      alt="Fabrictura"
+      alt={SITE}
     />
   );
 }

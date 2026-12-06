@@ -82,6 +82,9 @@ export default function LoginPage() {
           onChange={setPassword}
           autoComplete="current-password"
         />
+        <Link href="/forgot-password" className="block text-right text-sm text-muted hover:text-ink">
+        Забыли пароль?
+        </Link>
 
         {error && <p className="text-sm text-red-500">{error}</p>}
 

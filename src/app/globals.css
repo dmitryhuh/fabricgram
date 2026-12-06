@@ -11,6 +11,18 @@
   --color-brand-hover: #3F3F46;
   --color-brand-deep: #27272A;
   --color-brand-soft: #EFEFF1;
+
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.75rem;
+  --font-sans: var(--font-onest), Arial, sans-serif;
+
+  /* строже скругления: rounded-xl/2xl/3xl везде сразу меньше, pill-кнопки (rounded-full) не меняются */
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.75rem;
+
+  --font-sans: var(--font-onest), Arial, sans-serif;
 }
 
 /* полоса прокрутки скрыта везде, сама прокрутка работает */
@@ -20,7 +32,7 @@
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
-  font-family: var(--font-geist-sans), Arial, sans-serif;
+  font-family: var(--font-sans);
 }
 
 @layer components {
@@ -57,3 +69,10 @@ body {
   to   { opacity: 1; transform: none; }
 }
 .modal-in { animation: modal-in 0.22s ease both; }
+
+.lucide { stroke-width: 1.6; }
+.lucide[stroke-width="2.6"] { stroke-width: 2.2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .step-forward, .step-back, .gift-reveal, .modal-in { animation: none; }
+}

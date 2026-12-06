@@ -11,6 +11,8 @@ import { Post, RawPost, POST_SELECT, withLiked } from "@/lib/posts";
 import { usePostActions } from "@/lib/usePostActions";
 import { checkImage, compressImage, imageExt } from "@/lib/images";
 
+import { PostSkeleton } from "@/components/Skeleton";
+
 const PAGE = 20;
 
 export default function FeedPage() {
@@ -265,7 +267,7 @@ export default function FeedPage() {
 
       {error && <p className="text-sm text-red-500">{error}</p>}
 
-      {loading && <p className="py-8 text-center text-muted">Загрузка...</p>}
+      {loading && <PostSkeleton />}
 
       {!loading && posts.length === 0 && (
         <p className="py-10 text-center text-muted">

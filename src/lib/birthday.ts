@@ -67,3 +67,10 @@ export function formatBirth(iso: string) {
   const age = calcAge(iso);
   return `${formatDay(iso)} (${age} ${plural(age, "год", "года", "лет")})`;
 }
+
+// у несовершеннолетних публично показываем только день и месяц
+export function formatBirthPublic(iso: string) {
+  if (calcAge(iso) >= 18) return formatBirth(iso);
+  const [, m, d] = iso.split("-").map(Number);
+  return `${d} ${MONTHS_GEN[m - 1]}`;
+}

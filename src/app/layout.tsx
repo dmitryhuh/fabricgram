@@ -1,28 +1,23 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Onest } from "next/font/google";
+import { SITE } from "@/lib/legal";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin", "cyrillic"],
-});
+const onest = Onest({ variable: "--font-onest", subsets: ["latin", "cyrillic"] });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const DESCRIPTION = "Общение, лента и подарки в одном месте";
 
 export const metadata: Metadata = {
-  title: "Fabrictura",
-  description: "Общение, лента и подарки в одном месте",
+  title: SITE,
+  description: DESCRIPTION,
+  openGraph: { title: SITE, description: DESCRIPTION, siteName: SITE, locale: "ru_RU", type: "website" },
 };
+
+export const viewport: Viewport = { themeColor: "#F4F4F5" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="ru"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="ru" className={`${onest.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

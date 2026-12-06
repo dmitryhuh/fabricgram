@@ -10,14 +10,8 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <main
-      className="min-h-screen grid place-items-center p-4 text-ink"
-      style={{
-        background:
-          "radial-gradient(circle at 15% 10%, #E4E4E7 0, transparent 45%), radial-gradient(circle at 85% 90%, #EFEFF1 0, transparent 45%), #F4F4F5",
-      }}
-    >
-      <div className="w-full max-w-md rounded-3xl border border-line bg-white p-8 shadow-xl shadow-brand/10">
+    <main className="min-h-screen grid place-items-center bg-canvas p-4 text-ink">
+      <div className="w-full max-w-md rounded-3xl border border-line bg-white p-8">
         <div className="mb-6 flex justify-center">
           <Logo size={48} />
         </div>
