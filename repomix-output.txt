@@ -1,0 +1,1877 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+The content has been processed where comments have been removed, empty lines have been removed, content has been compressed (code blocks are separated by ⋮---- delimiter).
+
+================================================================
+File Summary
+================================================================
+
+Purpose:
+--------
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+
+File Format:
+------------
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  a. A separator line (================)
+  b. The file path (File: path/to/file)
+  c. Another separator line
+  d. The full contents of the file
+  e. A blank line
+
+Usage Guidelines:
+-----------------
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+
+Notes:
+------
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Code comments have been removed from supported file types
+- Empty lines have been removed from all files
+- Content has been compressed - code blocks are separated by ⋮---- delimiter
+- Files are sorted by Git change count (files with more changes are at the bottom)
+
+
+================================================================
+Directory Structure
+================================================================
+public/
+  file.svg
+  globe.svg
+  logo-white.svg
+  logo.svg
+  next.svg
+  vercel.svg
+  window.svg
+scripts/
+  import-gift.mjs
+  import-patterns.mjs
+src/
+  app/
+    (main)/
+      account/
+        appearance/
+          page.tsx
+        info/
+          page.tsx
+        security/
+          page.tsx
+        settings/
+          page.tsx
+        wallet/
+          page.tsx
+        page.tsx
+      admin/
+        gifts/
+          page.tsx
+        page.tsx
+      feed/
+        page.tsx
+      messages/
+        [id]/
+          page.tsx
+        layout.tsx
+        page.tsx
+      notifications/
+        page.tsx
+      p/
+        [id]/
+          page.tsx
+      search/
+        page.tsx
+      u/
+        [username]/
+          follows/
+            page.tsx
+          page.tsx
+      layout.tsx
+    api/
+      account/
+        delete/
+          route.ts
+      login/
+        route.ts
+    forgot-password/
+      page.tsx
+    login/
+      page.tsx
+    privacy/
+      page.tsx
+    register/
+      page.tsx
+    reset-password/
+      page.tsx
+    rules/
+      page.tsx
+    terms/
+      page.tsx
+    error.tsx
+    favicon.ico
+    globals.css
+    icon.svg
+    layout.tsx
+    not-found.tsx
+    page.tsx
+  components/
+    AccountUi.tsx
+    AppShell.tsx
+    AuthLayout.tsx
+    Avatar.tsx
+    BirthDatePicker.tsx
+    ConversationList.tsx
+    EmojiButton.tsx
+    EmojiText.tsx
+    GiftArt.tsx
+    GiftMessage.tsx
+    GiftModal.tsx
+    GiftReel.tsx
+    GiftSheet.tsx
+    GiftShop.tsx
+    ImageViewer.tsx
+    LegalPage.tsx
+    Logo.tsx
+    MeContext.tsx
+    NameBadges.tsx
+    OtpForm.tsx
+    PasswordInput.tsx
+    PostCard.tsx
+    ProfileGifts.tsx
+    ReportButton.tsx
+    Skeleton.tsx
+  lib/
+    supabase/
+      client.ts
+    birthday.ts
+    giftOdds.ts
+    giftPatterns.ts
+    gifts.ts
+    images.ts
+    legal.ts
+    messages.ts
+    posts.ts
+    stars.ts
+    usePostActions.ts
+    username.ts
+  types/
+    lottie-light.d.ts
+.gitignore
+AGENTS.md
+eslint.config.mjs
+next.config.ts
+package.json
+README.md
+tsconfig.json
+
+================================================================
+Files
+================================================================
+
+================
+File: public/file.svg
+================
+<svg fill="none" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M14.5 13.5V5.41a1 1 0 0 0-.3-.7L9.8.29A1 1 0 0 0 9.08 0H1.5v13.5A2.5 2.5 0 0 0 4 16h8a2.5 2.5 0 0 0 2.5-2.5m-1.5 0v-7H8v-5H3v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1M9.5 5V2.12L12.38 5zM5.13 5h-.62v1.25h2.12V5zm-.62 3h7.12v1.25H4.5zm.62 3h-.62v1.25h7.12V11z" clip-rule="evenodd" fill="#666" fill-rule="evenodd"/></svg>
+
+================
+File: public/globe.svg
+================
+<svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><g clip-path="url(#a)"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.27 14.1a6.5 6.5 0 0 0 3.67-3.45q-1.24.21-2.7.34-.31 1.83-.97 3.1M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m.48-1.52a7 7 0 0 1-.96 0H7.5a4 4 0 0 1-.84-1.32q-.38-.89-.63-2.08a40 40 0 0 0 3.92 0q-.25 1.2-.63 2.08a4 4 0 0 1-.84 1.31zm2.94-4.76q1.66-.15 2.95-.43a7 7 0 0 0 0-2.58q-1.3-.27-2.95-.43a18 18 0 0 1 0 3.44m-1.27-3.54a17 17 0 0 1 0 3.64 39 39 0 0 1-4.3 0 17 17 0 0 1 0-3.64 39 39 0 0 1 4.3 0m1.1-1.17q1.45.13 2.69.34a6.5 6.5 0 0 0-3.67-3.44q.65 1.26.98 3.1M8.48 1.5l.01.02q.41.37.84 1.31.38.89.63 2.08a40 40 0 0 0-3.92 0q.25-1.2.63-2.08a4 4 0 0 1 .85-1.32 7 7 0 0 1 .96 0m-2.75.4a6.5 6.5 0 0 0-3.67 3.44 29 29 0 0 1 2.7-.34q.31-1.83.97-3.1M4.58 6.28q-1.66.16-2.95.43a7 7 0 0 0 0 2.58q1.3.27 2.95.43a18 18 0 0 1 0-3.44m.17 4.71q-1.45-.12-2.69-.34a6.5 6.5 0 0 0 3.67 3.44q-.65-1.27-.98-3.1" fill="#666"/></g><defs><clipPath id="a"><path fill="#fff" d="M0 0h16v16H0z"/></clipPath></defs></svg>
+
+================
+File: public/next.svg
+================
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 394 80"><path fill="#000" d="M262 0h68.5v12.7h-27.2v66.6h-13.6V12.7H262V0ZM149 0v12.7H94v20.4h44.3v12.6H94v21h55v12.6H80.5V0h68.7zm34.3 0h-17.8l63.8 79.4h17.9l-32-39.7 32-39.6h-17.9l-23 28.6-23-28.6zm18.3 56.7-9-11-27.1 33.7h17.8l18.3-22.7z"/><path fill="#000" d="M81 79.3 17 0H0v79.3h13.6V17l50.2 62.3H81Zm252.6-.4c-1 0-1.8-.4-2.5-1s-1.1-1.6-1.1-2.6.3-1.8 1-2.5 1.6-1 2.6-1 1.8.3 2.5 1a3.4 3.4 0 0 1 .6 4.3 3.7 3.7 0 0 1-3 1.8zm23.2-33.5h6v23.3c0 2.1-.4 4-1.3 5.5a9.1 9.1 0 0 1-3.8 3.5c-1.6.8-3.5 1.3-5.7 1.3-2 0-3.7-.4-5.3-1s-2.8-1.8-3.7-3.2c-.9-1.3-1.4-3-1.4-5h6c.1.8.3 1.6.7 2.2s1 1.2 1.6 1.5c.7.4 1.5.5 2.4.5 1 0 1.8-.2 2.4-.6a4 4 0 0 0 1.6-1.8c.3-.8.5-1.8.5-3V45.5zm30.9 9.1a4.4 4.4 0 0 0-2-3.3 7.5 7.5 0 0 0-4.3-1.1c-1.3 0-2.4.2-3.3.5-.9.4-1.6 1-2 1.6a3.5 3.5 0 0 0-.3 4c.3.5.7.9 1.3 1.2l1.8 1 2 .5 3.2.8c1.3.3 2.5.7 3.7 1.2a13 13 0 0 1 3.2 1.8 8.1 8.1 0 0 1 3 6.5c0 2-.5 3.7-1.5 5.1a10 10 0 0 1-4.4 3.5c-1.8.8-4.1 1.2-6.8 1.2-2.6 0-4.9-.4-6.8-1.2-2-.8-3.4-2-4.5-3.5a10 10 0 0 1-1.7-5.6h6a5 5 0 0 0 3.5 4.6c1 .4 2.2.6 3.4.6 1.3 0 2.5-.2 3.5-.6 1-.4 1.8-1 2.4-1.7a4 4 0 0 0 .8-2.4c0-.9-.2-1.6-.7-2.2a11 11 0 0 0-2.1-1.4l-3.2-1-3.8-1c-2.8-.7-5-1.7-6.6-3.2a7.2 7.2 0 0 1-2.4-5.7 8 8 0 0 1 1.7-5 10 10 0 0 1 4.3-3.5c2-.8 4-1.2 6.4-1.2 2.3 0 4.4.4 6.2 1.2 1.8.8 3.2 2 4.3 3.4 1 1.4 1.5 3 1.5 5h-5.8z"/></svg>
+
+================
+File: public/vercel.svg
+================
+<svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1155 1000"><path d="m577.3 0 577.4 1000H0z" fill="#fff"/></svg>
+
+================
+File: public/window.svg
+================
+<svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.5 2.5h13v10a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1zM0 1h16v11.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 0 12.5zm3.75 4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5M7 4.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0m1.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5" fill="#666"/></svg>
+
+================
+File: scripts/import-gift.mjs
+================
+const slugOf = (s) =>
+⋮----
+async function getJson(path, asListing = false)
+async function getBuf(path)
+async function upload(path, body, contentType)
+async function inBatches(items, size, fn)
+⋮----
+// редкость из models.json (если формат подходит), иначе все модели равны
+
+================
+File: scripts/import-patterns.mjs
+================
+const slugOf = (s) =>
+⋮----
+async function list(path)
+⋮----
+// все PNG внутри папки (заходит во вложенные папки, например png/)
+async function collect(path, depth = 2)
+⋮----
+function walk(node, out)
+
+================
+File: src/app/(main)/account/appearance/page.tsx
+================
+import { useEffect, useRef, useState } from "react";
+import { Camera } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import { useMe } from "@/components/MeContext";
+import Avatar from "@/components/Avatar";
+import { EditTabs, PageHead, SoonRow } from "@/components/AccountUi";
+import { checkImage, compressImage, imageExt } from "@/lib/images";
+⋮----
+type Kind = "avatars" | "covers";
+⋮----
+export default function AppearancePage()
+⋮----
+async function upload(kind: Kind, file: File)
+⋮----
+onClick=
+⋮----
+onChange={(e) =>
+
+================
+File: src/app/(main)/account/info/page.tsx
+================
+import { useCallback, useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import { useMe } from "@/components/MeContext";
+import BirthDatePicker from "@/components/BirthDatePicker";
+import EmojiButton, { insertEmoji } from "@/components/EmojiButton";
+import { EditTabs, PageHead, StatusLine } from "@/components/AccountUi";
+import { birthError } from "@/lib/birthday";
+import {
+  MAX_ALIASES,
+  USERNAME_HINT,
+  USERNAME_RE,
+  useUsernameStatus,
+} from "@/lib/username";
+⋮----
+function addAlias()
+⋮----
+async function save(e: React.FormEvent)
+⋮----
+// старый логин не проверяем, правило действует только при смене
+⋮----
+onChange=
+⋮----
+setAliasDraft(e.target.value.toLowerCase().replace(/\s/g, ""))
+
+================
+File: src/app/(main)/account/settings/page.tsx
+================
+import { PageHead, SoonRow } from "@/components/AccountUi";
+⋮----
+export default function SettingsPage()
+
+================
+File: src/app/(main)/account/wallet/page.tsx
+================
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Star } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import { useMe } from "@/components/MeContext";
+import { timeAgo } from "@/lib/posts";
+import { MAX_STARS, StarTx, TX_SELECT, fmtStars, starsError, txTitle } from "@/lib/stars";
+⋮----
+async function send(e: React.FormEvent)
+⋮----
+onChange=
+⋮----
+{timeAgo(t.created_at)}
+
+================
+File: src/app/(main)/account/page.tsx
+================
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AtSign, DoorOpen, Lock, Palette, Settings, ShieldCheck, User, Wallet } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import { useMe } from "@/components/MeContext";
+import Avatar from "@/components/Avatar";
+⋮----
+export default function AccountPage()
+⋮----
+async function logout()
+
+================
+File: src/app/(main)/u/[username]/follows/page.tsx
+================
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams, useSearchParams } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import { useMe } from "@/components/MeContext";
+import Avatar from "@/components/Avatar";
+import NameBadges from "@/components/NameBadges";
+import type { Badge } from "@/lib/posts";
+⋮----
+type Tab = "followers" | "following";
+type Row = {
+  id: string;
+  username: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  badge: Badge | null;
+  at: string;
+};
+⋮----
+async function loadMore()
+⋮----
+async function toggle(id: string)
+⋮----
+const flip = (v: boolean) =>
+⋮----
+onClick=
+
+================
+File: src/app/api/account/delete/route.ts
+================
+import { createClient } from "@supabase/supabase-js";
+import { NextResponse } from "next/server";
+⋮----
+export async function POST(req: Request)
+
+================
+File: src/app/forgot-password/page.tsx
+================
+import { useState } from "react";
+import Link from "next/link";
+import { supabase } from "@/lib/supabase/client";
+import AuthLayout from "@/components/AuthLayout";
+⋮----
+async function submit(e: React.FormEvent)
+
+================
+File: src/app/privacy/page.tsx
+================
+import type { Metadata } from "next";
+import LegalPage, { P, Section, UL } from "@/components/LegalPage";
+import { CONTACT_EMAIL, OPERATOR, SITE } from "@/lib/legal";
+
+================
+File: src/app/reset-password/page.tsx
+================
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { supabase } from "@/lib/supabase/client";
+import AuthLayout from "@/components/AuthLayout";
+import PasswordInput from "@/components/PasswordInput";
+⋮----
+async function submit(e: React.FormEvent)
+
+================
+File: src/app/rules/page.tsx
+================
+import type { Metadata } from "next";
+import LegalPage, { P, Section, UL } from "@/components/LegalPage";
+import { CONTACT_EMAIL, SITE } from "@/lib/legal";
+⋮----
+export default function RulesPage()
+
+================
+File: src/app/terms/page.tsx
+================
+import type { Metadata } from "next";
+import Link from "next/link";
+import LegalPage, { P, Section, UL } from "@/components/LegalPage";
+import { CONTACT_EMAIL, OPERATOR, SITE } from "@/lib/legal";
+
+================
+File: src/app/error.tsx
+================
+export default function GlobalError({ reset }: { error: Error; reset: () => void })
+
+================
+File: src/app/not-found.tsx
+================
+import Link from "next/link";
+import Logo from "@/components/Logo";
+⋮----
+export default function NotFound()
+
+================
+File: src/components/AccountUi.tsx
+================
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { USERNAME_HINT, UsernameStatus } from "@/lib/username";
+⋮----
+export function PageHead({ title }: { title: string })
+
+================
+File: src/components/GiftReel.tsx
+================
+import { useEffect, useRef, useState } from "react";
+import GiftArt from "@/components/GiftArt";
+import { GiftBackdrop, GiftModel, GiftPattern } from "@/lib/gifts";
+⋮----
+export type ReelItem = { model: GiftModel; backdrop: GiftBackdrop; pattern: GiftPattern | null };
+⋮----
+export default function GiftReel({ items, target }: { items: ReelItem[]; target: number })
+
+================
+File: src/components/GiftSheet.tsx
+================
+import { useEffect } from "react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
+⋮----
+export default function GiftSheet({
+  onClose,
+  children,
+}: {
+  onClose: () => void;
+  children: React.ReactNode;
+})
+⋮----
+function onKey(e: KeyboardEvent)
+
+================
+File: src/components/ImageViewer.tsx
+================
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+⋮----
+type Props = {
+  images: string[];
+  start?: number;
+  origin?: DOMRect | null;
+  onClose: () => void;
+};
+⋮----
+function onKey(e: KeyboardEvent)
+⋮----
+e.stopPropagation();
+close();
+⋮----
+go(-1);
+⋮----
+go(1);
+
+================
+File: src/components/LegalPage.tsx
+================
+import Link from "next/link";
+import Logo from "@/components/Logo";
+import { LEGAL_LINKS, UPDATED } from "@/lib/legal";
+⋮----
+export function Section({ title, children }: { title: string; children: React.ReactNode })
+⋮----
+export const P = ({ children }: { children: React.ReactNode }) =>
+⋮----
+export const UL = ({ items }: { items: React.ReactNode[] }) =>
+⋮----
+export default function LegalPage({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+})
+
+================
+File: src/components/OtpForm.tsx
+================
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+⋮----
+function friendly(msg: string)
+⋮----
+type Props = {
+  email: string;
+  autoSend?: boolean;
+  onDone: () => void;
+  onBack?: () => void;
+};
+⋮----
+async function resend()
+
+================
+File: src/components/PasswordInput.tsx
+================
+import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
+⋮----
+type Props = {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  autoComplete?: string;
+  minLength?: number;
+};
+
+================
+File: src/components/ReportButton.tsx
+================
+import { useEffect, useRef, useState } from "react";
+import { Flag } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+⋮----
+function onDown(e: PointerEvent)
+function onKey(e: KeyboardEvent)
+⋮----
+async function send(reason: string)
+⋮----
+setMsg("");
+setOpen((o)
+⋮----
+onClick={() => send(key)}
+
+================
+File: src/components/Skeleton.tsx
+================
+
+
+================
+File: src/lib/supabase/client.ts
+================
+import { createBrowserClient } from "@supabase/ssr";
+
+================
+File: src/lib/giftOdds.ts
+================
+import { supabase } from "@/lib/supabase/client";
+⋮----
+export type Odds = {
+  models: Map<string, number>;
+  backdrops: Map<number, number>;
+  patterns: Map<number, number>;
+};
+⋮----
+function share<K>(rows: { id: K; weight: number }[] | null, skip?: K | null)
+⋮----
+export function getOdds(collectionId: string, baseModelId: string | null): Promise<Odds>
+⋮----
+export function fmtPct(x?: number)
+
+================
+File: src/lib/username.ts
+================
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase/client";
+⋮----
+export async function isUsernameTaken(name: string): Promise<boolean>
+⋮----
+export type UsernameStatus = "empty" | "same" | "invalid" | "checking" | "taken" | "free";
+⋮----
+export function useUsernameStatus(name: string, own: string[]): UsernameStatus
+
+================
+File: .gitignore
+================
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+================
+File: AGENTS.md
+================
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+================
+File: eslint.config.mjs
+================
+
+
+================
+File: next.config.ts
+================
+import type { NextConfig } from "next";
+
+================
+File: README.md
+================
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+
+## Getting Started
+
+First, run the development server:
+
+```bash
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+
+## Learn More
+
+To learn more about Next.js, take a look at the following resources:
+
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+
+## Deploy on Vercel
+
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+================
+File: tsconfig.json
+================
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": ["node_modules"]
+}
+
+================
+File: public/logo-white.svg
+================
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" fill="none">
+  
+  <path d="M0 78 C0 30, 32 0, 82 0 H210 C210 30, 186 48, 154 48 H48 V74 C24 78, 10 94, 0 118 Z" fill="#FFFFFF" />
+
+  
+  <path d="M0 138 H92 L80 150 H48 V238 C48 274, 26 296, 0 300 Z" fill="#FFFFFF" />
+
+  
+  <path d="M8 130 C22 86, 68 68, 128 68 C176 68, 212 88, 232 122 L192 146 C178 124, 156 114, 128 114 C94 114, 70 132, 62 162 H48 V138 Z" fill="#FFFFFF" />
+
+  
+  <path d="M62 174 C68 224, 96 254, 138 254 C168 254, 188 238, 194 212 H136 V168 H240 V210 C240 264, 198 300, 138 300 C74 300, 34 256, 28 190 C40 184, 52 178, 62 174 Z" fill="#FFFFFF" />
+</svg>
+
+================
+File: src/app/(main)/account/security/page.tsx
+================
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { EditTabs, PageHead } from "@/components/AccountUi";
+import PasswordInput from "@/components/PasswordInput";
+import { supabase } from "@/lib/supabase/client";
+⋮----
+function ChangePassword()
+⋮----
+async function submit(e: React.FormEvent)
+⋮----
+<button onClick=
+⋮----
+<button type="button" onClick=
+
+================
+File: src/app/icon.svg
+================
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" fill="none">
+  
+  <path d="M0 78 C0 30, 32 0, 82 0 H210 C210 30, 186 48, 154 48 H48 V74 C24 78, 10 94, 0 118 Z" fill="#09090B" />
+
+  
+  <path d="M0 138 H92 L80 150 H48 V238 C48 274, 26 296, 0 300 Z" fill="#09090B" />
+
+  
+  <path d="M8 130 C22 86, 68 68, 128 68 C176 68, 212 88, 232 122 L192 146 C178 124, 156 114, 128 114 C94 114, 70 132, 62 162 H48 V138 Z" fill="#09090B" />
+
+  
+  <path d="M62 174 C68 224, 96 254, 138 254 C168 254, 188 238, 194 212 H136 V168 H240 V210 C240 264, 198 300, 138 300 C74 300, 34 256, 28 190 C40 184, 52 178, 62 174 Z" fill="#09090B" />
+</svg>
+
+================
+File: src/app/page.tsx
+================
+import { redirect } from "next/navigation";
+⋮----
+export default function Home()
+
+================
+File: src/components/Avatar.tsx
+================
+type Props = { url?: string | null; name: string; size?: number };
+
+================
+File: src/components/BirthDatePicker.tsx
+================
+import { useEffect, useRef, useState } from "react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { MONTHS, birthError, formatDay, maxBirth, minBirthYear, toIso } from "@/lib/birthday";
+⋮----
+type View = "days" | "months" | "years";
+⋮----
+type Props = { value: string; onChange: (iso: string) => void };
+⋮----
+function onDown(e: PointerEvent)
+function onKey(e: KeyboardEvent)
+⋮----
+function toggle()
+⋮----
+function target(delta: number)
+⋮----
+function navDisabled(delta: number)
+⋮----
+function nav(delta: number)
+⋮----
+function pickYear(y: number)
+⋮----
+function pickMonth(m: number)
+⋮----
+function pickDay(d: number)
+⋮----
+disabled=
+⋮----
+setYearStart(Math.floor(year / 12) * 12);
+setView("years");
+
+================
+File: src/components/EmojiButton.tsx
+================
+import { useEffect, useRef, useState } from "react";
+import { Smile } from "lucide-react";
+import { Emoji } from "@/components/EmojiText";
+⋮----
+type Props = {
+  onPick: (emoji: string) => void;
+  placement?: "top" | "bottom";
+  align?: "left" | "right";
+  buttonClassName?: string;
+};
+⋮----
+function onDown(e: PointerEvent)
+function onKey(e: KeyboardEvent)
+⋮----
+const keepFocus = (e: React.MouseEvent) =>
+⋮----
+onClick=
+
+================
+File: src/components/EmojiText.tsx
+================
+import { useState } from "react";
+import type { ReactNode } from "react";
+⋮----
+function codes(char: string)
+⋮----
+function candidates(char: string): string[]
+⋮----
+export function Emoji({ char, className }: { char: string; className?: string })
+⋮----
+onError={() =>
+⋮----
+export default function EmojiText({
+  text,
+  emojiClassName,
+}: {
+  text: string;
+  emojiClassName?: string;
+})
+
+================
+File: src/components/GiftMessage.tsx
+================
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase/client";
+import GiftArt from "@/components/GiftArt";
+import { GIFT_SELECT, UserGift } from "@/lib/gifts";
+⋮----
+type Props = { giftId: string; mine: boolean; onOpen: (id: string) => void };
+⋮----
+export default function GiftMessage({ giftId, mine, onOpen }: Props)
+
+================
+File: src/components/GiftModal.tsx
+================
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Ellipsis, EyeOff, Pin, Send, Tag } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import { useMe } from "@/components/MeContext";
+import GiftSheet from "@/components/GiftSheet";
+import GiftArt from "@/components/GiftArt";
+import GiftReel, { REEL_MS, ReelItem } from "@/components/GiftReel";
+import { GIFT_SELECT, GiftBackdrop, GiftModel, GiftPattern, UserGift } from "@/lib/gifts";
+import { Odds, fmtPct, getOdds } from "@/lib/giftOdds";
+import { fmtStars, starsError } from "@/lib/stars";
+⋮----
+type Props = { giftId: string; onClose: () => void; onChanged?: () => void };
+⋮----
+const pick = <T,>(a: T[]) =>
+const sleep = (ms: number) =>
+⋮----
+function Row({ label, children }: { label: string; children: React.ReactNode })
+⋮----
+function Chance({ v }: { v?: number })
+⋮----
+async function upgrade()
+⋮----
+async function togglePin()
+⋮----
+async function toggleHidden()
+⋮----
+async function doTransfer()
+⋮----
+onClick=
+⋮----
+setMenu(false);
+setConfirm(false);
+setTransfer(true);
+⋮----
+onChange=
+⋮----
+<button onClick=
+
+================
+File: src/components/GiftShop.tsx
+================
+import { useEffect, useState } from "react";
+import { Search } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import { useMe } from "@/components/MeContext";
+import Avatar from "@/components/Avatar";
+import GiftArt from "@/components/GiftArt";
+import GiftSheet from "@/components/GiftSheet";
+import { COLLECTION_SELECT, Collection } from "@/lib/gifts";
+import { ConversationItem } from "@/lib/messages";
+import { fmtStars, starsError } from "@/lib/stars";
+⋮----
+export type Recipient = { username: string; name: string; avatar: string | null; self?: boolean };
+⋮----
+type Props = {
+  recipient?: Recipient | null;
+  onClose: () => void;
+  onBought: (giftId: string) => void;
+};
+⋮----
+function Person({ r, sub, onPick }: { r: Recipient; sub: string; onPick: (r: Recipient) => void })
+⋮----
+onClick=
+⋮----
+// номер карточки, у которой сейчас играет анимация (по очереди, сверху вниз)
+⋮----
+function pickPerson(r: Recipient)
+⋮----
+async function buy()
+⋮----
+setTo(null);
+setSel(null);
+setError("");
+⋮----
+<p className="text-center text-xs text-muted">Ваш баланс:
+
+================
+File: src/lib/birthday.ts
+================
+export function toIso(y: number, m: number, d: number)
+⋮----
+export function isValidDate(y: number, m: number, d: number)
+⋮----
+export function calcAge(iso: string)
+⋮----
+export function maxBirth()
+⋮----
+export function minBirthYear()
+⋮----
+export function birthError(iso: string): string | null
+⋮----
+function plural(n: number, one: string, few: string, many: string)
+⋮----
+export function formatDay(iso: string)
+⋮----
+export function formatBirth(iso: string)
+⋮----
+export function formatBirthPublic(iso: string)
+
+================
+File: src/lib/giftPatterns.ts
+================
+type Point = { x: number; y: number; s: number; o: number; rot: number };
+
+================
+File: src/lib/images.ts
+================
+export function checkImage(file: File, maxMb: number): string | null
+⋮----
+export function imageExt(type: string)
+⋮----
+export async function compressImage(file: File, maxSide: number, quality = 0.82): Promise<File>
+
+================
+File: src/lib/legal.ts
+================
+
+
+================
+File: src/lib/messages.ts
+================
+import { supabase } from "@/lib/supabase/client";
+⋮----
+export type Message = {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  recipient_id: string;
+  content: string;
+  image_path: string | null;
+  created_at: string;
+  read_at: string | null;
+  gift_id: string | null;
+};
+⋮----
+export type ConversationItem = {
+  conv_id: string;
+  other_id: string;
+  other_username: string;
+  other_name: string | null;
+  other_avatar: string | null;
+  last_content: string;
+  last_has_image: boolean;
+  last_sender: string;
+  last_at: string;
+  unread_count: number;
+};
+⋮----
+export async function signImages(paths: string[]): Promise<Record<string, string>>
+⋮----
+export function clock(iso: string)
+⋮----
+function daysAgo(iso: string)
+⋮----
+export function dayLabel(iso: string)
+⋮----
+export function listTime(iso: string)
+
+================
+File: src/types/lottie-light.d.ts
+================
+import lottie from "lottie-web";
+
+================
+File: public/logo.svg
+================
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" fill="none">
+  <defs>
+    <linearGradient id="fg-shadow" x1="80" y1="145" x2="140" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#09090B" />
+      <stop offset="100%" stop-color="#71717A" />
+    </linearGradient>
+  </defs>
+
+  
+  <path d="M0 78 C0 30, 32 0, 82 0 H210 C210 30, 186 48, 154 48 H48 V74 C24 78, 10 94, 0 118 Z" fill="#09090B" />
+
+  
+  <path d="M0 138 H92 L80 150 H48 V238 C48 274, 26 296, 0 300 Z" fill="#09090B" />
+
+  
+  <path d="M8 130 C22 86, 68 68, 128 68 C176 68, 212 88, 232 122 L192 146 C178 124, 156 114, 128 114 C94 114, 70 132, 62 162 H48 V138 Z" fill="url(#fg-shadow)" />
+
+  
+  <path d="M62 174 C68 224, 96 254, 138 254 C168 254, 188 238, 194 212 H136 V168 H240 V210 C240 264, 198 300, 138 300 C74 300, 34 256, 28 190 C40 184, 52 178, 62 174 Z" fill="#71717A" />
+</svg>
+
+================
+File: src/app/(main)/admin/gifts/page.tsx
+================
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase/client";
+import { PageHead } from "@/components/AccountUi";
+import GiftArt from "@/components/GiftArt";
+import {
+  COLLECTION_SELECT,
+  Collection,
+  GiftBackdrop,
+  GiftModel,
+  GiftPattern,
+} from "@/lib/gifts";
+import { fmtStars, starsError } from "@/lib/stars";
+⋮----
+async function save()
+⋮----
+async function give(e: React.FormEvent)
+⋮----
+<select className=
+⋮----
+<select className="input" value=
+
+================
+File: src/app/(main)/messages/layout.tsx
+================
+import { usePathname } from "next/navigation";
+import ConversationList from "@/components/ConversationList";
+⋮----
+export default function MessagesLayout({ children }: { children: React.ReactNode })
+
+================
+File: src/app/(main)/messages/page.tsx
+================
+import { MessageCircle } from "lucide-react";
+⋮----
+export default function MessagesIndexPage()
+
+================
+File: src/components/ConversationList.tsx
+================
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Search } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import { useMe } from "@/components/MeContext";
+import Avatar from "@/components/Avatar";
+import { ConversationItem, listTime } from "@/lib/messages";
+⋮----
+onChange=
+
+================
+File: src/components/Logo.tsx
+================
+import { SITE } from "@/lib/legal";
+⋮----
+type Props = { size?: number; white?: boolean };
+⋮----
+export default function Logo({ size = 36, white = false }: Props)
+
+================
+File: src/components/NameBadges.tsx
+================
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { BadgeCheck } from "lucide-react";
+import { PinnedGift, giftUrl } from "@/lib/gifts";
+import type { Badge } from "@/lib/posts";
+⋮----
+type Props = {
+  badge?: Badge | null;
+  gift?: PinnedGift | null;
+  size?: number;
+  onGift?: (giftId: string) => void;
+  info?: boolean;
+};
+⋮----
+const close = () =>
+function onDown(e: PointerEvent)
+function onKey(e: KeyboardEvent)
+⋮----
+function toggle()
+⋮----
+src=
+
+================
+File: src/app/(main)/admin/page.tsx
+================
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { supabase } from "@/lib/supabase/client";
+import Avatar from "@/components/Avatar";
+import { PageHead } from "@/components/AccountUi";
+import { timeAgo } from "@/lib/posts";
+import { MAX_STARS, fmtStars, starsError } from "@/lib/stars";
+⋮----
+type Found = {
+  name: string;
+  profile: { id: string; username: string; display_name: string | null; avatar_url: string | null } | null;
+  balance: number;
+};
+type LogRow = {
+  id: string;
+  amount: number;
+  note: string | null;
+  created_at: string;
+  target: { username: string } | null;
+  counterparty: { username: string } | null;
+};
+⋮----
+function VerifyForm()
+⋮----
+async function set(badge: "staff" | "official" | null)
+⋮----
+onChange=
+⋮----
+<button disabled={busy || !name} onClick={() => set("staff")}
+⋮----
+onClick={() => set("official")}
+⋮----
+<button disabled={busy || !name} onClick={() => set(null)}
+⋮----
+async function submit(e: React.FormEvent)
+⋮----
+<p className="text-xs text-muted">Баланс:
+
+================
+File: src/app/(main)/search/page.tsx
+================
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Search as SearchIcon } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import Avatar from "@/components/Avatar";
+⋮----
+type Result = {
+  id: string;
+  username: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  bio: string | null;
+  via?: string;
+};
+⋮----
+type AliasRow = { alias: string; profiles: Omit<Result, "via"> | null };
+
+================
+File: src/app/(main)/layout.tsx
+================
+import { Suspense } from "react";
+import AppShell from "@/components/AppShell";
+
+================
+File: src/app/api/login/route.ts
+================
+import { createClient } from "@supabase/supabase-js";
+import { NextResponse } from "next/server";
+⋮----
+export async function POST(req: Request)
+⋮----
+async function countFails(key: string)
+⋮----
+const fail = async () =>
+
+================
+File: src/app/login/page.tsx
+================
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { supabase } from "@/lib/supabase/client";
+import AuthLayout from "@/components/AuthLayout";
+import PasswordInput from "@/components/PasswordInput";
+import OtpForm from "@/components/OtpForm";
+⋮----
+async function handleSubmit(e: React.FormEvent)
+⋮----
+onBack={() =>
+
+================
+File: src/app/register/page.tsx
+================
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import AuthLayout from "@/components/AuthLayout";
+import PasswordInput from "@/components/PasswordInput";
+import BirthDatePicker from "@/components/BirthDatePicker";
+import OtpForm from "@/components/OtpForm";
+import { birthError } from "@/lib/birthday";
+import { USERNAME_HINT, USERNAME_RE, isUsernameTaken } from "@/lib/username";
+⋮----
+function friendlyError(msg: string)
+⋮----
+function go(next: number)
+⋮----
+function submitName(e: React.FormEvent)
+⋮----
+function skipName()
+⋮----
+function submitBirth(e: React.FormEvent)
+⋮----
+async function submitAccount(e: React.FormEvent)
+⋮----
+// подтверждение почты выключено: сессия уже есть
+
+================
+File: src/app/layout.tsx
+================
+import type { Metadata, Viewport } from "next";
+import { Onest } from "next/font/google";
+import { SITE } from "@/lib/legal";
+⋮----
+export default function RootLayout({ children }: LayoutProps<"/">)
+
+================
+File: src/components/MeContext.tsx
+================
+import { createContext, useContext } from "react";
+⋮----
+export type Me = {
+  id: string;
+  username: string;
+  display_name: string | null;
+  avatar_url: string | null;
+};
+⋮----
+export function useMe()
+
+================
+File: src/components/ProfileGifts.tsx
+================
+import { useCallback, useEffect, useState } from "react";
+import { EyeOff } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import GiftArt from "@/components/GiftArt";
+import GiftModal from "@/components/GiftModal";
+import GiftShop from "@/components/GiftShop";
+import { GIFT_SELECT, UserGift } from "@/lib/gifts";
+⋮----
+type Props = {
+  profileId: string;
+  username: string;
+  name: string;
+  avatarUrl: string | null;
+  isMe: boolean;
+  onChanged?: () => void;
+};
+⋮----
+function check()
+⋮----
+function changed()
+⋮----
+onClick=
+⋮----
+onBought={(id) =>
+
+================
+File: src/lib/gifts.ts
+================
+export const giftUrl = (path: string) =>
+⋮----
+export type GiftModel = { id: string; name: string; lottie_path: string; png_path: string | null };
+export type GiftBackdrop = {
+  id: number;
+  name: string;
+  center_color: string;
+  edge_color: string;
+  pattern_color: string;
+  text_color: string;
+};
+export type GiftPattern = { id: number; key: string; name: string; png_path: string | null };
+export type Collection = {
+  id: string;
+  name: string;
+  price: number;
+  upgrade_price: number;
+  supply: number;
+  sold: number;
+  upgraded: number;
+  active: boolean;
+  base: GiftModel | null;
+};
+export type UserGift = {
+  id: string;
+  number: number | null;
+  message: string | null;
+  created_at: string;
+  upgraded_at: string | null;
+  owner_id: string;
+  collection: Collection;
+  model: GiftModel | null;
+  backdrop: GiftBackdrop | null;
+  pattern: GiftPattern | null;
+  sender: { username: string; display_name: string | null } | null;
+  owner: { username: string; display_name: string | null } | null;
+  hidden: boolean;
+};
+⋮----
+export type PinnedGift = {
+  id: string;
+  model: GiftModel | null;
+  collection: { base: GiftModel | null } | null;
+};
+⋮----
+export type Badge = "staff" | "official";
+
+================
+File: src/lib/stars.ts
+================
+export type StarTx = {
+  id: string;
+  amount: number;
+  kind: "grant" | "revoke" | "transfer_in" | "transfer_out" | "gift_purchase" | "gift_upgrade";
+  note: string | null;
+  created_at: string;
+  counterparty: { username: string; display_name: string | null } | null;
+};
+⋮----
+export const fmtStars = (n: number) =>
+⋮----
+export function txTitle(t: StarTx)
+⋮----
+export function starsError(msg: string)
+
+================
+File: package.json
+================
+{
+  "name": "fabrictura",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "import-gift": "node --env-file=.env.local scripts/import-gift.mjs",
+    "import-patterns": "node --env-file=.env.local scripts/import-patterns.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.0",
+    "lottie-web": "^5.13.0",
+    "lucide-react": "^1.72.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}
+
+================
+File: src/components/AuthLayout.tsx
+================
+import Logo from "@/components/Logo";
+import Link from "next/link";
+import { LEGAL_LINKS } from "@/lib/legal";
+
+================
+File: src/lib/usePostActions.ts
+================
+import { Dispatch, SetStateAction } from "react";
+import { supabase } from "@/lib/supabase/client";
+import { Post } from "@/lib/posts";
+⋮----
+export function usePostActions(
+  myId: string,
+  setPosts: Dispatch<SetStateAction<Post[]>>,
+  reload: () => unknown,
+  onError: (message: string) => void
+)
+⋮----
+function patch(id: string, change: (p: Post) => Post)
+⋮----
+async function toggleLike(post: Post)
+⋮----
+async function toggleRepost(post: Post)
+⋮----
+async function toggleBookmark(post: Post)
+⋮----
+async function editPost(post: Post, content: string): Promise<boolean>
+⋮----
+async function removePost(post: Post): Promise<boolean>
+
+================
+File: src/app/(main)/notifications/page.tsx
+================
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { Heart, MessageCircle, MessageSquare, Repeat2, UserPlus } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import { useMe } from "@/components/MeContext";
+import Avatar from "@/components/Avatar";
+import { timeAgo } from "@/lib/posts";
+import { ConversationItem } from "@/lib/messages";
+⋮----
+type Notif = {
+  id: string;
+  type: "like" | "comment" | "follow" | "repost" | "comment_like";
+  post_id: string | null;
+  created_at: string;
+  read: boolean;
+  profiles: {
+    username: string;
+    display_name: string | null;
+    avatar_url: string | null;
+  } | null;
+};
+⋮----
+function dayGroup(iso: string)
+⋮----
+async function markRead(id: string)
+⋮----
+async function markAll()
+
+================
+File: src/components/GiftArt.tsx
+================
+import { useEffect, useId, useRef, useState } from "react";
+import { Gift } from "lucide-react";
+import type { AnimationItem } from "lottie-web";
+import { GiftBackdrop, GiftModel, GiftPattern, giftUrl } from "@/lib/gifts";
+import { PATTERN_POINTS } from "@/lib/giftPatterns";
+⋮----
+async function loadLottie()
+⋮----
+function getData(path: string): Promise<unknown>
+⋮----
+function remember(path: string, url: string)
+⋮----
+function snapshot(path: string): Promise<string | null>
+
+================
+File: src/app/(main)/messages/[id]/page.tsx
+================
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { ArrowLeft, Check, CheckCheck, ImagePlus, Send, X } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import { useMe } from "@/components/MeContext";
+import Avatar from "@/components/Avatar";
+import EmojiButton, { insertEmoji } from "@/components/EmojiButton";
+import EmojiText, { bigEmojiCount } from "@/components/EmojiText";
+import { checkImage, compressImage, imageExt } from "@/lib/images";
+import ImageViewer from "@/components/ImageViewer";
+import GiftMessage from "@/components/GiftMessage";
+import GiftModal from "@/components/GiftModal";
+import NameBadges from "@/components/NameBadges";
+import { PINNED_SELECT, PinnedGift } from "@/lib/gifts";
+import type { Badge } from "@/lib/posts";
+import {
+  MAX_LEN,
+  MESSAGE_BUCKET,
+  MESSAGE_COLUMNS,
+  Message,
+  clock,
+  dayLabel,
+  signImages,
+} from "@/lib/messages";
+⋮----
+type Other = {
+  id: string;
+  username: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  badge: Badge | null;
+  pinned: PinnedGift | null
+};
+⋮----
+function onScroll()
+⋮----
+function stickToBottom()
+⋮----
+async function loadMore()
+⋮----
+async function pickFile(f: File)
+⋮----
+function clearFile()
+⋮----
+async function send(e?: React.FormEvent)
+⋮----
+function openImage(url: string, msgId: string)
+⋮----
+onClick=
+⋮----
+setText(e.target.value);
+⋮----
+send();
+⋮----
+onChange={(e) =>
+
+================
+File: src/app/(main)/p/[id]/page.tsx
+================
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { ArrowLeft, Heart, MessageSquare, Pencil, Trash2 } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import { useMe } from "@/components/MeContext";
+import Avatar from "@/components/Avatar";
+import EmojiText from "@/components/EmojiText";
+import PostCard from "@/components/PostCard";
+import { Post, RawPost, POST_SELECT, timeAgo, withLiked } from "@/lib/posts";
+import { usePostActions } from "@/lib/usePostActions";
+⋮----
+type Comment = {
+  id: string;
+  content: string;
+  created_at: string;
+  edited_at: string | null;
+  author_id: string;
+  likes_count: number;
+  liked: boolean;
+  profiles: {
+    username: string;
+    display_name: string | null;
+    avatar_url: string | null;
+  } | null;
+};
+⋮----
+type RawComment = Omit<Comment, "likes_count" | "liked"> & {
+  comment_likes: { count: number }[];
+};
+⋮----
+async function handleDeletePost(post: Post)
+⋮----
+async function sendComment(e: React.FormEvent)
+⋮----
+async function deleteComment(commentId: string)
+⋮----
+async function toggleCommentLike(c: Comment)
+⋮----
+function startEditComment(c: Comment)
+⋮----
+async function saveComment(c: Comment)
+⋮----
+onClick=
+
+================
+File: src/app/globals.css
+================
+@import "tailwindcss";
+⋮----
+@theme {
+⋮----
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+⋮----
+body {
+⋮----
+@layer components {
+⋮----
+.input {
+.btn-primary {
+.btn-ghost {
+⋮----
+@keyframes step-in-right {
+@keyframes step-in-left {
+.step-forward { animation: step-in-right 0.35s ease both; }
+.step-back { animation: step-in-left 0.35s ease both; }
+⋮----
+@keyframes gift-reveal {
+.gift-reveal { animation: gift-reveal 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+⋮----
+@keyframes modal-in {
+.modal-in { animation: modal-in 0.22s ease both; }
+⋮----
+.lucide { stroke-width: 1.6; }
+.lucide[stroke-width="2.6"] { stroke-width: 2.2; }
+⋮----
+@media (prefers-reduced-motion: reduce) {
+⋮----
+.step-forward, .step-back, .gift-reveal, .modal-in { animation: none; }
+
+================
+File: src/lib/posts.ts
+================
+import { supabase } from "@/lib/supabase/client";
+import { PinnedGift, PINNED_SELECT } from "@/lib/gifts";
+⋮----
+export type Badge = "staff" | "official";
+⋮----
+export type Post = {
+  id: string;
+  content: string;
+  created_at: string;
+  edited_at: string | null;
+  author_id: string;
+  image_url: string | null;
+  profiles: {
+    username: string;
+    display_name: string | null;
+    avatar_url: string | null;
+    badge: Badge | null; pinned: PinnedGift | null;
+  } | null;
+  likes_count: number;
+  comments_count: number;
+  reposts_count: number;
+  liked: boolean;
+  reposted: boolean;
+  bookmarked: boolean;
+  repost_at?: string | null;
+};
+⋮----
+export type RawPost = Omit<
+  Post,
+  | "likes_count"
+  | "comments_count"
+  | "reposts_count"
+  | "liked"
+  | "reposted"
+  | "bookmarked"
+  | "repost_at"
+> & {
+  likes: { count: number }[];
+  comments: { count: number }[];
+  reposts: { count: number }[];
+};
+⋮----
+export async function withLiked(rows: RawPost[], myId: string): Promise<Post[]>
+⋮----
+const mine = (table: "likes" | "reposts" | "bookmarks") =>
+⋮----
+const setOf = (d: { post_id: string }[] | null) =>
+⋮----
+export function timeAgo(iso: string)
+
+================
+File: src/components/AppShell.tsx
+================
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  Search,
+  Bell,
+  MessageCircle,
+  DoorOpen,
+  Wallet,
+  Settings,
+  ShieldCheck,
+  Newspaper,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import Avatar from "@/components/Avatar";
+import Logo from "@/components/Logo";
+import { Me, MeContext } from "@/components/MeContext";
+⋮----
+type Item = {
+  key: string;
+  href: string;
+  label: string;
+  icon?: LucideIcon;
+  avatar?: boolean;
+  badge?: number;
+};
+⋮----
+type Toast = {
+  id: string;
+  name: string;
+  avatar: string | null;
+  text: string;
+  href: string;
+};
+⋮----
+async function logout()
+⋮----
+function isActive(it: Item, mobile: boolean)
+
+================
+File: src/components/PostCard.tsx
+================
+import { useState } from "react";
+import Link from "next/link";
+import { Bookmark, Heart, MessageSquare, Pencil, Repeat2, Trash2 } from "lucide-react";
+import Avatar from "@/components/Avatar";
+import EmojiText from "@/components/EmojiText";
+import NameBadges from "@/components/NameBadges";
+import GiftModal from "@/components/GiftModal";
+import { Post, timeAgo } from "@/lib/posts";
+import ImageViewer from "@/components/ImageViewer";
+import ReportButton from "@/components/ReportButton";
+⋮----
+type Props = {
+  post: Post;
+  myId: string;
+  onLike: (post: Post) => void;
+  onRepost: (post: Post) => void;
+  onBookmark: (post: Post) => void;
+  onDelete: (post: Post) => void;
+  onEdit: (post: Post, content: string) => Promise<boolean>;
+};
+⋮----
+function startEdit()
+⋮----
+async function save()
+⋮----
+onClick=
+⋮----
+setOrigin(e.currentTarget.querySelector("img")?.getBoundingClientRect() ?? null);
+setViewing(true);
+
+================
+File: src/app/(main)/feed/page.tsx
+================
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ImagePlus, X } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import { useMe } from "@/components/MeContext";
+import Avatar from "@/components/Avatar";
+import PostCard from "@/components/PostCard";
+import EmojiButton, { insertEmoji } from "@/components/EmojiButton";
+import { Post, RawPost, POST_SELECT, withLiked } from "@/lib/posts";
+import { usePostActions } from "@/lib/usePostActions";
+import { checkImage, compressImage, imageExt } from "@/lib/images";
+⋮----
+import { PostSkeleton } from "@/components/Skeleton";
+⋮----
+async function loadMore()
+⋮----
+async function pickFile(f: File)
+⋮----
+function clearFile()
+⋮----
+async function publish(e: React.FormEvent)
+⋮----
+setText(e.target.value);
+⋮----
+onChange={(e) =>
+
+================
+File: src/app/(main)/u/[username]/page.tsx
+================
+import { Dispatch, SetStateAction, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { Cake, EyeOff, MessageCircle } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import { useMe } from "@/components/MeContext";
+import Avatar from "@/components/Avatar";
+import PostCard from "@/components/PostCard";
+import EmojiText from "@/components/EmojiText";
+import NameBadges from "@/components/NameBadges";
+import GiftModal from "@/components/GiftModal";
+import ProfileGifts from "@/components/ProfileGifts";
+import { PINNED_SELECT, PinnedGift } from "@/lib/gifts";
+import { usePostActions } from "@/lib/usePostActions";
+import { formatBirth } from "@/lib/birthday";
+import { Badge, Post, RawPost, POST_SELECT, withLiked } from "@/lib/posts";
+⋮----
+type Profile = {
+  id: string;
+  username: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  cover_url: string | null;
+  bio: string | null;
+  birth_date: string | null;
+  badge: Badge | null;
+  pinned: PinnedGift | null;
+};
+⋮----
+type Tab = "posts" | "reposts" | "saved" | "gifts";
+⋮----
+async function fromJoin(data: unknown, myId: string, markRepost = false): Promise<Post[]>
+⋮----
+const apply = (prev: Post[]) =>
+⋮----
+async function repost(p: Post)
+⋮----
+async function bookmark(p: Post)
+⋮----
+async function toggleFollow()
+⋮----
+async function openChat()
+⋮----
+const followBtn = (extra: string) =>
+⋮----
+
+
+
+
+
+================================================================
+End of Codebase
+================================================================

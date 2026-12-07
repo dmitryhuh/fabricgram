@@ -32,6 +32,7 @@ export default function InfoPage() {
   const [error, setError] = useState("");
   const [ok, setOk] = useState("");
   const bioRef = useRef<HTMLTextAreaElement>(null);
+  const [birthHidden, setBirthHidden] = useState(false);
 
   const mainName = userInput.trim().toLowerCase();
   const mainStatus = useUsernameStatus(mainName, [savedName]);
@@ -41,7 +42,7 @@ export default function InfoPage() {
     const [p, a] = await Promise.all([
       supabase
         .from("profiles")
-        .select("username, display_name, bio, birth_date")
+        .select("username, display_name, bio, birth_date, birth_hidden")
         .eq("id", me.id)
         .single(),
       supabase.from("profile_aliases").select("alias").eq("user_id", me.id).order("created_at"),
@@ -56,6 +57,7 @@ export default function InfoPage() {
     setNameInput(p.data.display_name ?? "");
     setBioInput(p.data.bio ?? "");
     setBirthInput(p.data.birth_date ?? "");
+    setBirthHidden(p.data.birth_hidden ?? false);
     setAliases(list);
     setAliasList(list);
     setLoaded(true);
@@ -119,6 +121,7 @@ export default function InfoPage() {
         display_name: nameInput.trim() || null,
         bio: bioInput.trim() || null,
         birth_date: birthInput || null,
+        birth_hidden: birthHidden,
       })
       .eq("id", me.id);
 
@@ -318,6 +321,11 @@ export default function InfoPage() {
           <div className="space-y-1.5">
             <p className={LABEL}>Дата рождения</p>
             <BirthDatePicker value={birthInput} onChange={setBirthInput} />
+            <label className="flex items-center gap-2 px-1 text-sm text-muted">
+            <input type="checkbox" className="h-4 w-4" checked={birthHidden}
+              onChange={(e) => setBirthHidden(e.target.checked)} />
+            Скрыть дату рождения в профиле
+          </label>
           </div>
 
           {error && <p className="text-sm text-red-500">{error}</p>}

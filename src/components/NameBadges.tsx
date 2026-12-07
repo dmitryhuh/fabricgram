@@ -18,7 +18,7 @@ const INFO: Record<Badge, { color: string; title: string; text: string }> = {
   staff: {
     color: "fill-ink",
     title: "Чёрная галочка",
-    text: "Сотрудник или партнёр Fabrictura.",
+    text: "Сотрудник или партнёр Fabricgram.",
   },
   official: {
     color: "fill-sky-500",

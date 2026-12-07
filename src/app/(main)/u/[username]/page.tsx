@@ -27,6 +27,7 @@ type Profile = {
   birth_date: string | null;
   badge: Badge | null;
   pinned: PinnedGift | null;
+  birth_hidden: boolean;
 };
 
 // одинаковый размер кнопок рядом с аватаркой (компьютер)
@@ -68,7 +69,7 @@ export default function ProfilePage() {
     const { data: raw } = await supabase
       .from("profiles")
       .select(
-        `id, username, display_name, avatar_url, cover_url, bio, birth_date, badge, ${PINNED_SELECT}`
+        `id, username, display_name, avatar_url, cover_url, bio, birth_date, badge, birth_hidden, ${PINNED_SELECT}`
       )
       .eq("username", username)
       .maybeSingle();
@@ -305,7 +306,7 @@ export default function ProfilePage() {
                 <EmojiText text={profile.bio} />
               </p>
             )}
-            {profile.birth_date && (
+            {profile.birth_date && (profile.id === me.id || !profile.birth_hidden) && (
               <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
                 <Cake size={16} />
                 {formatBirth(profile.birth_date)}
