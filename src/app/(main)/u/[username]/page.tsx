@@ -201,8 +201,9 @@ export default function ProfilePage() {
   if (notFound) {
     return <p className="py-16 text-center text-muted">Такого пользователя нет.</p>;
   }
+  // 2) вместо «Загрузка...»
   if (!profile) {
-    return <p className="py-16 text-center text-muted">Загрузка...</p>;
+    return <p className="py-16 text-center text-muted">{error || "Загрузка..."}</p>;
   }
 
   const isMe = profile.id === me.id;
