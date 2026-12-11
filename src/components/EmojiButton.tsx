@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Smile } from "lucide-react";
-import { Emoji } from "@/components/EmojiText";
+import { Emoji, preloadEmoji } from "@/components/EmojiText";
 
 const CATEGORIES = [
   { icon: "😀", name: "Смайлы", list: "😀 😃 😄 😁 😆 😅 😂 🤣 ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🤭 🤫 🤥 😶 😐 😑 😬 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😵 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕 🤑 🤠 😈 👿 👹 👺 🤡 💩 👻 💀 ☠️ 👽 👾 🤖 🎃" },
@@ -13,6 +13,8 @@ const CATEGORIES = [
   { icon: "🍕", name: "Еда", list: "🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🥦 🥕 🌽 🍞 🧀 🍳 🥓 🍔 🍟 🍕 🌭 🌮 🍿 🍣 🍜 🍝 🍩 🍪 🎂 🍰 🍫 🍬 🍭 ☕ 🍵 🍺 🍷 🥂 🍸 🥤" },
   { icon: "⚽", name: "Активности и предметы", list: "⚽ 🏀 🏈 ⚾ 🎾 🏐 🎱 🏓 🥊 🎮 🕹️ 🎲 🎯 🎵 🎶 🎤 🎧 🎸 🎹 🎬 📷 📱 💻 ⌨️ 🖥️ 💡 📚 ✏️ 🎁 🏆 🥇 🚗 ✈️ 🚀 ⏰ 🔑 💰 💎 🔒 🔔 📌 🛒" },
 ];
+
+const ALL_EMOJI = CATEGORIES.flatMap((c) => c.list.split(" "));
 
 type Props = {
   onPick: (emoji: string) => void;
@@ -29,8 +31,21 @@ export default function EmojiButton({
   buttonClassName = "grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted transition hover:bg-brand-soft hover:text-ink",
 }: Props) {
   const [open, setOpen] = useState(false);
+  // панель создаём при первом открытии и дальше только прячем, чтобы картинки не грузились заново
+  const [mounted, setMounted] = useState(false);
   const [cat, setCat] = useState(0);
   const boxRef = useRef<HTMLDivElement>(null);
+
+  // в фоне заранее кладём все эмодзи панели в кэш браузера
+  useEffect(() => {
+    const run = () => preloadEmoji(ALL_EMOJI);
+    if ("requestIdleCallback" in window) {
+      const id = requestIdleCallback(run);
+      return () => cancelIdleCallback(id);
+    }
+    const t = setTimeout(run, 1500);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -58,17 +73,20 @@ export default function EmojiButton({
         aria-label="Смайлики"
         aria-expanded={open}
         onMouseDown={keepFocus}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          setMounted(true);
+          setOpen((o) => !o);
+        }}
         className={buttonClassName}
       >
         <Smile size={22} />
       </button>
 
-      {open && (
+      {mounted && (
         <div
           className={`absolute z-30 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-white p-2 ${
             placement === "top" ? "bottom-full mb-2" : "top-full mt-2"
-          } ${align === "right" ? "right-0" : "left-0"}`}
+          } ${align === "right" ? "right-0" : "left-0"} ${open ? "" : "hidden"}`}
         >
           <div className="mb-1.5 flex gap-1 border-b border-line pb-1.5">
             {CATEGORIES.map((c, i) => (
@@ -87,19 +105,27 @@ export default function EmojiButton({
               </button>
             ))}
           </div>
-          <div className="grid max-h-52 grid-cols-8 gap-0.5 overflow-y-auto">
-            {CATEGORIES[cat].list.split(" ").map((e) => (
-              <button
-                key={e}
-                type="button"
-                onMouseDown={keepFocus}
-                onClick={() => onPick(e)}
-                className="grid h-8 w-8 place-items-center rounded-lg text-xl transition hover:bg-brand-soft"
-              >
-                <Emoji char={e} />
-              </button>
-            ))}
-          </div>
+
+          {CATEGORIES.map((c, ci) => (
+            <div
+              key={c.name}
+              className={`grid max-h-52 grid-cols-8 gap-0.5 overflow-y-auto ${
+                ci === cat ? "" : "hidden"
+              }`}
+            >
+              {c.list.split(" ").map((e) => (
+                <button
+                  key={e}
+                  type="button"
+                  onMouseDown={keepFocus}
+                  onClick={() => onPick(e)}
+                  className="grid h-8 w-8 place-items-center rounded-lg text-xl transition hover:bg-brand-soft"
+                >
+                  <Emoji char={e} />
+                </button>
+              ))}
+            </div>
+          ))}
         </div>
       )}
     </div>

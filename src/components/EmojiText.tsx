@@ -4,8 +4,10 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-// Картинки эмодзи Apple из пакета emoji-datasource-apple (через jsDelivr, версия зафиксирована).
+// Картинки эмодзи Apple из пакета emoji-datasource-apple.
+// Эмодзи панели лежат у нас в /public/emoji, редкие подгружаются с jsDelivr (версия зафиксирована).
 // Сами изображения принадлежат Apple.
+const LOCAL = "/emoji";
 const CDN = "https://cdn.jsdelivr.net/npm/emoji-datasource-apple@16.0.0/img/apple/64";
 
 // флаги, клавиши (1️⃣) и обычные эмодзи, включая составные через ZWJ и с цветом кожи.
@@ -30,17 +32,37 @@ function candidates(char: string): string[] {
   return list;
 }
 
+// заранее кладёт картинки в кэш браузера; повторные вызовы для тех же эмодзи ничего не делают
+const warmed = new Set<string>();
+export function preloadEmoji(chars: string[]) {
+  for (const c of chars) {
+    for (const name of candidates(c)) {
+      const url = `${LOCAL}/${name}.png`;
+      if (warmed.has(url)) continue;
+      warmed.add(url);
+      const img = new Image();
+      img.decoding = "async";
+      img.src = url;
+    }
+  }
+}
+
 export function Emoji({ char, className }: { char: string; className?: string }) {
   const [i, setI] = useState(0);
-  const urls = candidates(char);
-  // нет картинки: показываем обычный системный символ
+  const names = candidates(char);
+  // сначала свои файлы, затем CDN для редких эмодзи, затем обычный системный символ
+  const urls = [
+    ...names.map((n) => `${LOCAL}/${n}.png`),
+    ...names.map((n) => `${CDN}/${n}.png`),
+  ];
   if (i >= urls.length) return <>{char}</>;
   return (
     <img
-      src={`${CDN}/${urls[i]}.png`}
+      src={urls[i]}
       alt={char}
       draggable={false}
       loading="lazy"
+      decoding="async"
       onError={() => setI(i + 1)}
       className={className ?? "inline-block h-[1.25em] w-[1.25em] align-[-0.25em]"}
     />
