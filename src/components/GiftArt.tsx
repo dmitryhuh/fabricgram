@@ -139,6 +139,7 @@ export default function GiftArt({
   const [snapState, setSnapState] = useState<{ path: string; url: string } | null>(null);
   const [snapFailed, setSnapFailed] = useState<string | null>(null);
   const [liveFailed, setLiveFailed] = useState<string | null>(null);
+  
 
   useEffect(() => {
     doneRef.current = onDone;
@@ -211,6 +212,7 @@ export default function GiftArt({
           },
         });
         anim = item;
+        item.setSubframe(false);
         if (item.isLoaded) setReadyPath(path);
         else item.addEventListener("DOMLoaded", () => !dead && setReadyPath(path));
         item.addEventListener("complete", () => {
@@ -236,6 +238,18 @@ export default function GiftArt({
       anim?.destroy();
     };
   }, [animate, path, loop]);
+
+  const [onScreen, setOnScreen] = useState(false);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), {
+      rootMargin: "200px",
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const still = png ? giftUrl(png) : snap;
   const showStill = !!still && !(animate && readyPath === path);

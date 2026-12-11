@@ -42,7 +42,7 @@ type Other = {
 
 export default function ChatPage() {
   const { id } = useParams<{ id: string }>();
-  const { me, refreshUnreadMessages } = useMe();
+  const { me, online, refreshUnreadMessages } = useMe();
 
   const [other, setOther] = useState<Other | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -334,11 +334,17 @@ export default function ChatPage() {
           </Link>
           <Link href={`/u/${other.username}`} className="flex min-w-0 items-center gap-3 pl-1">
             <Avatar url={other.avatar_url} name={otherName} size={40} />
+            <div className="flex min-w-0 flex-col items-start">
               <div className="flex min-w-0 items-center gap-1">
                 <p className="truncate font-semibold leading-tight">{otherName}</p>
                 <NameBadges badge={other.badge} gift={other.pinned} size={16} />
-                <p className="truncate text-xs text-muted">@{other.username}</p>
               </div>
+              <p className="truncate text-xs text-muted">@{other.username}</p>
+              <p className="flex items-center gap-1.5 text-xs text-muted">
+                <span className={`h-2 w-2 rounded-full ${online.has(other.id) ? "bg-green-500" : "bg-line"}`} />
+                {online.has(other.id) ? "в сети" : "не в сети"}
+              </p>
+            </div>
           </Link>
         </div>
       </header>

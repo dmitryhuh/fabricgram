@@ -53,6 +53,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const [unread, setUnread] = useState(0);
   const [unreadMsgs, setUnreadMsgs] = useState(0);
+  const [online, setOnline] = useState<Set<string>>(new Set());
   const [toast, setToast] = useState<Toast | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -102,6 +103,19 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       .eq("user_id", myId)
       .eq("read", false);
     setUnread(count ?? 0);
+  }, [myId]);
+
+  useEffect(() => {
+    if (!myId) return;
+    const ch = supabase.channel("presence-online", { config: { presence: { key: myId } } });
+    ch.on("presence", { event: "sync" }, () => {
+      setOnline(new Set(Object.keys(ch.presenceState())));
+    }).subscribe(async (status) => {
+      if (status === "SUBSCRIBED") await ch.track({ at: Date.now() });
+    });
+    return () => {
+      supabase.removeChannel(ch);
+    };
   }, [myId]);
 
   const refreshUnreadMessages = useCallback(async () => {
@@ -303,6 +317,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         unreadMessages: unreadMsgs,
         refreshUnreadMessages,
         isAdmin,
+        online,
       }}
     >
       <div className="min-h-screen bg-canvas text-ink">

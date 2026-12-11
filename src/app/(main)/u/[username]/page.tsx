@@ -49,7 +49,7 @@ async function fromJoin(data: unknown, myId: string, markRepost = false): Promis
 export default function ProfilePage() {
   const { username } = useParams<{ username: string }>();
   const router = useRouter();
-  const { me } = useMe();
+  const { me, online } = useMe();
 
   const [profile, setProfile] = useState<Profile | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -64,9 +64,11 @@ export default function ProfilePage() {
   const [aliases, setAliases] = useState<string[]>([]);
   const [giftOpen, setGiftOpen] = useState<string | null>(null);
   const [error, setError] = useState("");
+  
 
   const load = useCallback(async () => {
-    const { data: raw } = await supabase
+
+    const { data: raw, error: profErr } = await supabase
       .from("profiles")
       .select(
         `id, username, display_name, avatar_url, cover_url, bio, birth_date, badge, birth_hidden, ${PINNED_SELECT}`
@@ -74,6 +76,11 @@ export default function ProfilePage() {
       .eq("username", username)
       .maybeSingle();
     const p = raw as unknown as Profile | null;
+
+    if (profErr) {
+      setError(profErr.message);
+      return;
+    }
 
     if (!p) {
       // возможно, это дополнительный логин: ведём на профиль владельца
@@ -302,15 +309,24 @@ export default function ProfilePage() {
                 ))}
               </p>
             )}
+            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
+              <span className={`h-2 w-2 rounded-full ${online.has(profile.id) ? "bg-green-500" : "bg-line"}`} />
+              {online.has(profile.id) ? "в сети" : "не в сети"}
+            </p>
             {profile.bio && (
               <p className="mt-3 whitespace-pre-wrap text-[17px]">
                 <EmojiText text={profile.bio} />
               </p>
             )}
-            {profile.birth_date && (profile.id === me.id || !profile.birth_hidden) && (
+            {profile.birth_date && (isMe || !profile.birth_hidden) && (
               <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
                 <Cake size={16} />
                 {formatBirth(profile.birth_date)}
+                {isMe && profile.birth_hidden && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-xs">
+                    <EyeOff size={12} /> скрыто
+                  </span>
+                )}
               </p>
             )}
             <p className="mt-4 text-sm text-muted">

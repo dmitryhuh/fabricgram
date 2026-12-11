@@ -12,6 +12,7 @@ import BirthDatePicker from "@/components/BirthDatePicker";
 import OtpForm from "@/components/OtpForm";
 import { birthError } from "@/lib/birthday";
 import { USERNAME_HINT, USERNAME_RE, isUsernameTaken } from "@/lib/username";
+import Spinner from "@/components/Spinner";
 
 function friendlyError(msg: string) {
   const m = msg.toLowerCase();
@@ -129,15 +130,15 @@ export default function RegisterPage() {
     setLoading(false);
 
     if (error) {
+      setLoading(false);
       setError(friendlyError(error.message));
       return;
     }
-    // подтверждение почты выключено: сессия уже есть
     if (data.session) {
       router.push("/feed");
       return;
     }
-    // почта уже занята подтверждённым аккаунтом
+    setLoading(false);
     if (data.user && data.user.identities?.length === 0) {
       setError("Эта почта уже зарегистрирована. Войдите в аккаунт.");
       return;
@@ -273,6 +274,7 @@ export default function RegisterPage() {
             {error && <p className="text-sm text-red-500">{error}</p>}
 
             <button disabled={loading || !agree} className="btn-primary w-full py-3">
+              {loading && <Spinner />}
               {loading ? "Создаём..." : "Создать аккаунт"}
             </button>
             <button

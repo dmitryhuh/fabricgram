@@ -7,6 +7,7 @@ export type Me = {
   username: string;
   display_name: string | null;
   avatar_url: string | null;
+  online: Set<string>;
 };
 
 export const MeContext = createContext<{

@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase/client";
 import AuthLayout from "@/components/AuthLayout";
 import PasswordInput from "@/components/PasswordInput";
 import OtpForm from "@/components/OtpForm";
+import Spinner from "@/components/Spinner";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -49,7 +50,6 @@ export default function LoginPage() {
       refresh_token: result.refresh_token,
     });
 
-    setLoading(false);
     router.push("/feed");
   }
 
@@ -88,7 +88,8 @@ export default function LoginPage() {
 
         {error && <p className="text-sm text-red-500">{error}</p>}
 
-        <button disabled={loading} className="btn-primary w-full py-3">
+        <button disabled={loading} className="btn-primary flex w-full items-center justify-center gap-2 py-3">
+          {loading && <Spinner />}
           {loading ? "Входим..." : "Войти"}
         </button>
 
