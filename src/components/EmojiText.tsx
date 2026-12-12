@@ -3,11 +3,12 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { SPRITE_COLS, SPRITE_INDEX, SPRITE_ROWS } from "@/lib/emojiSprite";
 
-// Картинки эмодзи Apple из пакета emoji-datasource-apple.
-// Эмодзи панели лежат у нас в /public/emoji, редкие подгружаются с jsDelivr (версия зафиксирована).
+// Эмодзи Apple из пакета emoji-datasource-apple. Самые частые лежат в одном спрайте
+// /emoji-sprite.webp, редкие подгружаются с jsDelivr (версия зафиксирована).
 // Сами изображения принадлежат Apple.
-const LOCAL = "/emoji";
+const SPRITE = "/emoji-sprite.webp";
 const CDN = "https://cdn.jsdelivr.net/npm/emoji-datasource-apple@16.0.0/img/apple/64";
 
 // флаги, клавиши (1️⃣) и обычные эмодзи, включая составные через ZWJ и с цветом кожи.
@@ -32,29 +33,54 @@ function candidates(char: string): string[] {
   return list;
 }
 
-// заранее кладёт картинки в кэш браузера; повторные вызовы для тех же эмодзи ничего не делают
-const warmed = new Set<string>();
-export function preloadEmoji(chars: string[]) {
-  for (const c of chars) {
-    for (const name of candidates(c)) {
-      const url = `${LOCAL}/${name}.png`;
-      if (warmed.has(url)) continue;
-      warmed.add(url);
-      const img = new Image();
-      img.decoding = "async";
-      img.src = url;
-    }
-  }
+// спрайт грузится один раз при старте приложения и дальше лежит в кэше браузера
+if (typeof window !== "undefined") {
+  const img = new Image();
+  img.decoding = "async";
+  img.src = SPRITE;
 }
+
+// оставлено для совместимости: спрайт уже предзагружен выше
+export function preloadEmoji(chars: string[]) {
+  void chars;
+}
+
+function spriteIndex(char: string): number | undefined {
+  for (const name of candidates(char)) {
+    const i = SPRITE_INDEX[name];
+    if (i !== undefined) return i;
+  }
+  return undefined;
+}
+
+const DEFAULT_CLASS = "inline-block h-[1.25em] w-[1.25em] align-[-0.25em]";
 
 export function Emoji({ char, className }: { char: string; className?: string }) {
   const [i, setI] = useState(0);
-  const names = candidates(char);
-  // сначала свои файлы, затем CDN для редких эмодзи, затем обычный системный символ
-  const urls = [
-    ...names.map((n) => `${LOCAL}/${n}.png`),
-    ...names.map((n) => `${CDN}/${n}.png`),
-  ];
+  const idx = spriteIndex(char);
+
+  // есть в спрайте: рисуем фоном, без отдельной загрузки и мерцания
+  if (idx !== undefined) {
+    const col = idx % SPRITE_COLS;
+    const row = Math.floor(idx / SPRITE_COLS);
+    return (
+      <span
+        role="img"
+        aria-label={char}
+        className={className ?? DEFAULT_CLASS}
+        style={{
+          display: "inline-block",
+          backgroundImage: `url(${SPRITE})`,
+          backgroundRepeat: "no-repeat",
+          backgroundSize: `${SPRITE_COLS * 100}% ${SPRITE_ROWS * 100}%`,
+          backgroundPosition: `${(col / (SPRITE_COLS - 1)) * 100}% ${(row / (SPRITE_ROWS - 1)) * 100}%`,
+        }}
+      />
+    );
+  }
+
+  // редкое эмодзи: картинка с CDN, при ошибке обычный системный символ
+  const urls = candidates(char).map((n) => `${CDN}/${n}.png`);
   if (i >= urls.length) return <>{char}</>;
   return (
     <img
@@ -64,7 +90,7 @@ export function Emoji({ char, className }: { char: string; className?: string })
       loading="lazy"
       decoding="async"
       onError={() => setI(i + 1)}
-      className={className ?? "inline-block h-[1.25em] w-[1.25em] align-[-0.25em]"}
+      className={className ?? DEFAULT_CLASS}
     />
   );
 }
