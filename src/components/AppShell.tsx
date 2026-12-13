@@ -233,8 +233,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   if (!me) {
     return (
-      <div className="min-h-screen grid place-items-center bg-canvas text-muted">
-        Загрузка...
+      <div className="grid min-h-screen place-items-center bg-canvas">
+        <div className="animate-pulse"><Logo size={44} /></div>
       </div>
     );
   }

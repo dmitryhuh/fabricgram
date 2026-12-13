@@ -16,6 +16,7 @@ import { PINNED_SELECT, PinnedGift } from "@/lib/gifts";
 import { usePostActions } from "@/lib/usePostActions";
 import { formatBirth } from "@/lib/birthday";
 import { Badge, Post, RawPost, POST_SELECT, withLiked } from "@/lib/posts";
+import { ProfileSkeleton } from "@/components/Skeleton";
 
 type Profile = {
   id: string;
@@ -210,7 +211,7 @@ export default function ProfilePage() {
   }
   // 2) вместо «Загрузка...»
   if (!profile) {
-    return <p className="py-16 text-center text-muted">{error || "Загрузка..."}</p>;
+    return error ? <p className="py-16 text-center text-muted">{error}</p> : <ProfileSkeleton />;
   }
 
   const isMe = profile.id === me.id;

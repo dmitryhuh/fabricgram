@@ -68,9 +68,13 @@ export default function ProfileGifts({
   return (
     <div className="space-y-3 pb-16">
       {error && <p className="text-sm text-red-500">{error}</p>}
-      {!gifts && !error && <p className="py-8 text-center text-muted">Загрузка...</p>}
-      {gifts && gifts.length === 0 && (
-        <p className="py-8 text-center text-muted">Подарков пока нет.</p>
+      
+      {!gifts && !error && (
+        <div className="grid grid-cols-3 gap-2">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="aspect-square animate-pulse rounded-xl bg-line" />
+          ))}
+        </div>
       )}
 
       {gifts && gifts.length > 0 && (

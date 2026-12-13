@@ -5,7 +5,7 @@ export const MESSAGE_BUCKET = "message-images";
 export const MAX_LEN = 2000;
 
 export const MESSAGE_COLUMNS =
-  "id, conversation_id, sender_id, recipient_id, content, image_path, created_at, read_at, gift_id";
+  "id, conversation_id, sender_id, recipient_id, content, image_path, created_at, read_at, gift_id, reply_to, edited_at, deleted_at";
 
 export type Message = {
   id: string;
@@ -17,7 +17,9 @@ export type Message = {
   created_at: string;
   read_at: string | null;
   gift_id: string | null;
-
+  reply_to: string | null;
+  edited_at: string | null;
+  deleted_at: string | null;
 };
 
 // строка из функции conversation_list()

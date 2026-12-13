@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Check, CheckCheck, ImagePlus, Send, X } from "lucide-react";
+import type { RealtimeChannel } from "@supabase/supabase-js";
+import { ArrowLeft, Check, CheckCheck, ImagePlus, Pencil, Reply, Send, X } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { useMe } from "@/components/MeContext";
 import Avatar from "@/components/Avatar";
@@ -13,7 +14,9 @@ import { checkImage, compressImage, imageExt } from "@/lib/images";
 import ImageViewer from "@/components/ImageViewer";
 import GiftMessage from "@/components/GiftMessage";
 import GiftModal from "@/components/GiftModal";
+import MessageMenu from "@/components/MessageMenu";
 import NameBadges from "@/components/NameBadges";
+import { MessagesSkeleton } from "@/components/Skeleton";
 import { PINNED_SELECT, PinnedGift } from "@/lib/gifts";
 import type { Badge } from "@/lib/posts";
 import {
@@ -37,15 +40,24 @@ type Other = {
   display_name: string | null;
   avatar_url: string | null;
   badge: Badge | null;
-  pinned: PinnedGift | null
+  pinned: PinnedGift | null;
 };
+
+function msgError(msg: string) {
+  const m = msg.toLowerCase();
+  if (m.includes("message_not_found")) return "Сообщение не найдено";
+  if (m.includes("bad_content")) return "Сообщение пустое или длиннее 2000 символов";
+  if (m.includes("bad_reply")) return "Нельзя ответить на это сообщение";
+  return msg;
+}
 
 export default function ChatPage() {
   const { id } = useParams<{ id: string }>();
-  const { me, online, refreshUnreadMessages } = useMe();
+  const { me, refreshUnreadMessages, online } = useMe();
 
   const [other, setOther] = useState<Other | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [extra, setExtra] = useState<Record<string, Message>>({});
   const [signed, setSigned] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -56,6 +68,10 @@ export default function ChatPage() {
   const [preview, setPreview] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [giftOpen, setGiftOpen] = useState<string | null>(null);
+  const [replyTo, setReplyTo] = useState<Message | null>(null);
+  const [editing, setEditing] = useState<Message | null>(null);
+  const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [typing, setTyping] = useState(false);
   const [viewer, setViewer] = useState<{
     images: string[];
     start: number;
@@ -67,12 +83,36 @@ export default function ChatPage() {
   const stickRef = useRef(true);
   const fileRef = useRef<HTMLInputElement>(null);
   const areaRef = useRef<HTMLTextAreaElement>(null);
+  const chanRef = useRef<RealtimeChannel | null>(null);
+  const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastTyping = useRef(0);
+  const press = useRef<{ t: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
+
+  // все известные сообщения: загруженные и подтянутые отдельно (цели ответов)
+  const byId = useMemo(() => {
+    const map: Record<string, Message> = { ...extra };
+    for (const m of messages) map[m.id] = m;
+    return map;
+  }, [messages, extra]);
 
   const markRead = useCallback(async () => {
     await supabase.rpc("mark_read", { conv: id });
     await refreshUnreadMessages();
     window.dispatchEvent(new Event("msg-new"));
   }, [id, refreshUnreadMessages]);
+
+  // сообщения, на которые ответили, но которых нет в загруженной странице
+  const loadReplyTargets = useCallback(async (rows: Message[], known: Message[]) => {
+    const have = new Set([...known, ...rows].map((m) => m.id));
+    const need = [
+      ...new Set(rows.flatMap((r) => (r.reply_to && !have.has(r.reply_to) ? [r.reply_to] : []))),
+    ];
+    if (need.length === 0) return;
+    const { data } = await supabase.from("messages").select(MESSAGE_COLUMNS).in("id", need);
+    if (!data) return;
+    const found = data as unknown as Message[];
+    setExtra((prev) => ({ ...prev, ...Object.fromEntries(found.map((x) => [x.id, x])) }));
+  }, []);
 
   const load = useCallback(async () => {
     const { data: conv } = await supabase
@@ -117,9 +157,10 @@ export default function ChatPage() {
     setSigned(urls);
     setHasMore((m.data ?? []).length === PAGE);
     setLoading(false);
+    void loadReplyTargets(rows, []);
 
     if (rows.some((r) => r.recipient_id === me.id && !r.read_at)) markRead();
-  }, [id, me.id, markRead]);
+  }, [id, me.id, markRead, loadReplyTargets]);
 
   useEffect(() => {
     load();
@@ -139,6 +180,8 @@ export default function ChatPage() {
           }
           stickRef.current = true;
           setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
+          if (m.sender_id !== me.id) setTyping(false);
+          if (m.reply_to) void loadReplyTargets([m], []);
           if (m.recipient_id === me.id) markRead();
         }
       )
@@ -147,15 +190,46 @@ export default function ChatPage() {
         { event: "UPDATE", schema: "public", table: "messages", filter: `conversation_id=eq.${id}` },
         (payload) => {
           const m = payload.new as Message;
-          setMessages((prev) => prev.map((x) => (x.id === m.id ? { ...x, read_at: m.read_at } : x)));
+          setMessages((prev) =>
+            prev.map((x) =>
+              x.id === m.id
+                ? {
+                    ...x,
+                    read_at: m.read_at,
+                    content: m.content ?? x.content,
+                    image_path: m.image_path,
+                    edited_at: m.edited_at,
+                    deleted_at: m.deleted_at,
+                  }
+                : x
+            )
+          );
         }
       )
+      .on("broadcast", { event: "typing" }, ({ payload }) => {
+        if (payload?.from === me.id) return;
+        setTyping(true);
+        if (typingTimer.current) clearTimeout(typingTimer.current);
+        typingTimer.current = setTimeout(() => setTyping(false), 3500);
+      })
       .subscribe();
 
+    chanRef.current = channel;
+
     return () => {
+      chanRef.current = null;
+      if (typingTimer.current) clearTimeout(typingTimer.current);
       supabase.removeChannel(channel);
     };
-  }, [id, me.id, markRead]);
+  }, [id, me.id, markRead, loadReplyTargets]);
+
+  // таймер долгого нажатия не должен пережить страницу
+  useEffect(
+    () => () => {
+      if (press.current) clearTimeout(press.current.t);
+    },
+    []
+  );
 
   useLayoutEffect(() => {
     const el = listRef.current;
@@ -163,6 +237,7 @@ export default function ChatPage() {
   }, [messages]);
 
   function onScroll() {
+    setMenu(null);
     const el = listRef.current;
     if (el) stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
   }
@@ -195,6 +270,7 @@ export default function ChatPage() {
     setMessages((prev) => [...rows.filter((r) => !prev.some((p) => p.id === r.id)), ...prev]);
     setHasMore((data ?? []).length === PAGE);
     setLoadingMore(false);
+    void loadReplyTargets(rows, messages);
     requestAnimationFrame(() => {
       el.scrollTop = el.scrollHeight - prevHeight;
     });
@@ -232,9 +308,109 @@ export default function ChatPage() {
     setPreview(null);
   }
 
+  function fitArea() {
+    const a = areaRef.current;
+    if (!a) return;
+    a.style.height = "auto";
+    a.style.height = `${a.scrollHeight}px`;
+  }
+
+  function cancelCompose() {
+    setReplyTo(null);
+    if (editing) {
+      setEditing(null);
+      setText("");
+      requestAnimationFrame(fitArea);
+    }
+  }
+
+  function startReply(m: Message) {
+    setMenu(null);
+    setEditing(null);
+    setReplyTo(m);
+    areaRef.current?.focus();
+  }
+
+  function startEdit(m: Message) {
+    setMenu(null);
+    setReplyTo(null);
+    clearFile();
+    setEditing(m);
+    setText(m.content);
+    requestAnimationFrame(() => {
+      fitArea();
+      areaRef.current?.focus();
+    });
+  }
+
+  async function copyText(m: Message) {
+    setMenu(null);
+    try {
+      await navigator.clipboard.writeText(m.content);
+    } catch {
+      setError("Не удалось скопировать");
+    }
+  }
+
+  async function removeMessage(m: Message) {
+    setMenu(null);
+    setError("");
+    const { data, error: err } = await supabase.rpc("delete_message", { p_id: m.id });
+    if (err) {
+      setError(msgError(err.message));
+      return;
+    }
+    setMessages((prev) =>
+      prev.map((x) =>
+        x.id === m.id
+          ? { ...x, content: "", image_path: null, deleted_at: new Date().toISOString() }
+          : x
+      )
+    );
+    if (replyTo?.id === m.id) setReplyTo(null);
+    if (editing?.id === m.id) cancelCompose();
+    // файл удаляем отдельно; если не получится, сообщение всё равно уже скрыто
+    if (typeof data === "string" && data) {
+      await supabase.storage.from(MESSAGE_BUCKET).remove([data]);
+    }
+  }
+
+  async function saveEdit() {
+    if (!editing) return;
+    const content = text.trim();
+    if (content === editing.content) {
+      cancelCompose();
+      return;
+    }
+    if (!content && !editing.image_path) return;
+    setSending(true);
+    setError("");
+    const { error: err } = await supabase.rpc("edit_message", {
+      p_id: editing.id,
+      p_content: content,
+    });
+    setSending(false);
+    if (err) {
+      setError(msgError(err.message));
+      return;
+    }
+    const editedId = editing.id;
+    setMessages((prev) =>
+      prev.map((x) =>
+        x.id === editedId ? { ...x, content, edited_at: new Date().toISOString() } : x
+      )
+    );
+    cancelCompose();
+  }
+
   async function send(e?: React.FormEvent) {
     e?.preventDefault();
-    if (sending || !other || (!text.trim() && !file)) return;
+    if (sending || !other) return;
+    if (editing) {
+      await saveEdit();
+      return;
+    }
+    if (!text.trim() && !file) return;
     setSending(true);
     setError("");
 
@@ -259,6 +435,7 @@ export default function ChatPage() {
         recipient_id: other.id,
         content: text.trim(),
         image_path: path,
+        reply_to: replyTo?.id ?? null,
       })
       .select(MESSAGE_COLUMNS)
       .single();
@@ -266,7 +443,7 @@ export default function ChatPage() {
     if (insErr || !data) {
       setSending(false);
       if (path) await supabase.storage.from(MESSAGE_BUCKET).remove([path]);
-      setError(insErr?.message ?? "Не удалось отправить");
+      setError(insErr ? msgError(insErr.message) : "Не удалось отправить");
       return;
     }
 
@@ -278,10 +455,18 @@ export default function ChatPage() {
     stickRef.current = true;
     setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
     setText("");
+    setReplyTo(null);
     clearFile();
     if (areaRef.current) areaRef.current.style.height = "auto";
     setSending(false);
     window.dispatchEvent(new Event("msg-new"));
+  }
+
+  function notifyTyping() {
+    const now = Date.now();
+    if (now - lastTyping.current < 2500) return;
+    lastTyping.current = now;
+    void chanRef.current?.send({ type: "broadcast", event: "typing", payload: { from: me.id } });
   }
 
   function openImage(url: string, msgId: string) {
@@ -296,10 +481,54 @@ export default function ChatPage() {
     });
   }
 
+  function jumpTo(msgId: string) {
+    const el = document.querySelector<HTMLElement>(`[data-msg="${msgId}"]`);
+    if (!el) return;
+    stickRef.current = false;
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+
+  // меню: правая кнопка мыши
+  function openMenu(e: React.MouseEvent, m: Message) {
+    if (m.deleted_at) return;
+    e.preventDefault();
+    setMenu({ id: m.id, x: e.clientX, y: e.clientY });
+  }
+
+  // меню: долгое нажатие на телефоне
+  function pressEnd() {
+    if (press.current) {
+      clearTimeout(press.current.t);
+      press.current = null;
+    }
+  }
+
+  function pressStart(e: React.TouchEvent, m: Message) {
+    if (m.deleted_at) return;
+    const { clientX: x, clientY: y } = e.touches[0];
+    pressEnd();
+    press.current = {
+      x,
+      y,
+      t: setTimeout(() => {
+        press.current = null;
+        navigator.vibrate?.(10);
+        setMenu({ id: m.id, x, y });
+      }, 450),
+    };
+  }
+
+  function pressMove(e: React.TouchEvent) {
+    const p = press.current;
+    if (!p) return;
+    const t = e.touches[0];
+    if (Math.abs(t.clientX - p.x) > 10 || Math.abs(t.clientY - p.y) > 10) pressEnd();
+  }
+
   if (loading) {
     return (
       <div className={SHELL}>
-        <p className="grid flex-1 place-items-center text-muted">Загрузка...</p>
+        <MessagesSkeleton />
       </div>
     );
   }
@@ -320,6 +549,24 @@ export default function ChatPage() {
   }
 
   const otherName = other.display_name || other.username;
+  const isOnline = online.has(other.id);
+  const status = typing ? "печатает…" : isOnline ? "в сети" : "не в сети";
+  const menuMsg = menu ? byId[menu.id] : undefined;
+
+  function who(m: Message) {
+    return m.sender_id === me.id ? "Вы" : otherName;
+  }
+
+  function snippet(m?: Message) {
+    if (!m) return "Сообщение";
+    if (m.deleted_at) return "Сообщение удалено";
+    if (m.gift_id) return "Подарок";
+    return m.content || (m.image_path ? "Фото" : "Сообщение");
+  }
+
+  const canSend = editing
+    ? text.trim() !== "" || !!editing.image_path
+    : text.trim() !== "" || !!file;
 
   return (
     <div className={SHELL}>
@@ -334,15 +581,14 @@ export default function ChatPage() {
           </Link>
           <Link href={`/u/${other.username}`} className="flex min-w-0 items-center gap-3 pl-1">
             <Avatar url={other.avatar_url} name={otherName} size={40} />
-            <div className="flex min-w-0 flex-col items-start">
+            <div className="min-w-0">
               <div className="flex min-w-0 items-center gap-1">
                 <p className="truncate font-semibold leading-tight">{otherName}</p>
                 <NameBadges badge={other.badge} gift={other.pinned} size={16} />
               </div>
-              <p className="truncate text-xs text-muted">@{other.username}</p>
-              <p className="flex items-center gap-1.5 text-xs text-muted">
-                <span className={`h-2 w-2 rounded-full ${online.has(other.id) ? "bg-green-500" : "bg-line"}`} />
-                {online.has(other.id) ? "в сети" : "не в сети"}
+              <p className="truncate text-xs text-muted">
+                @{other.username} ·{" "}
+                <span className={typing || isOnline ? "text-green-600" : ""}>{status}</span>
               </p>
             </div>
           </Link>
@@ -378,9 +624,11 @@ export default function ChatPage() {
             !next ||
             next.sender_id !== m.sender_id ||
             dayLabel(next.created_at) !== dayLabel(m.created_at);
+          const deleted = !!m.deleted_at;
           const url = m.image_path ? signed[m.image_path] : null;
-          const big = !m.image_path ? bigEmojiCount(m.content ?? "") : 0;
+          const big = !m.image_path && !deleted ? bigEmojiCount(m.content ?? "") : 0;
           const BIG = ["", "h-16 w-16", "h-12 w-12", "h-10 w-10"][big];
+          const target = m.reply_to ? byId[m.reply_to] : undefined;
 
           const dayChip = newDay && (
             <p className="my-3 flex justify-center">
@@ -392,7 +640,7 @@ export default function ChatPage() {
 
           if (m.gift_id) {
             return (
-              <div key={m.id}>
+              <div key={m.id} data-msg={m.id}>
                 {dayChip}
                 <div className="my-3 flex justify-center">
                   <div className="rounded-2xl bg-black/30 p-2.5 text-white backdrop-blur-md">
@@ -405,11 +653,19 @@ export default function ChatPage() {
           }
 
           return (
-            <div key={m.id}>
+            <div key={m.id} data-msg={m.id}>
               {dayChip}
               <div className={`flex ${mine ? "justify-end" : "justify-start"} ${first ? "mt-2" : "mt-0.5"}`}>
                 <div
-                  className={`max-w-[80%] rounded-2xl ${big ? "px-1" : "px-3 py-1.5"} ${
+                  onContextMenu={(e) => openMenu(e, m)}
+                  onTouchStart={(e) => pressStart(e, m)}
+                  onTouchMove={pressMove}
+                  onTouchEnd={pressEnd}
+                  onTouchCancel={pressEnd}
+                  style={{ WebkitTouchCallout: "none" }}
+                  className={`max-w-[80%] rounded-2xl [@media(pointer:coarse)]:select-none ${
+                    big ? "px-1" : "px-3 py-1.5"
+                  } ${
                     big
                       ? ""
                       : mine
@@ -417,43 +673,68 @@ export default function ChatPage() {
                       : `border border-line bg-white ${last ? "rounded-bl-sm" : ""}`
                   }`}
                 >
-                  {m.image_path &&
-                    (url ? (
-                      <button
-                        type="button"
-                        data-msg-img={m.id}
-                        onClick={() => openImage(url, m.id)}
-                        className="block cursor-zoom-in"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={url}
-                          alt=""
-                          onLoad={stickToBottom}
-                          className="mb-1 max-h-72 w-64 max-w-full rounded-xl object-cover sm:w-72"
-                        />
-                      </button>
-                    ) : (
-                      <div className="mb-1 h-40 w-64 max-w-full animate-pulse rounded-xl bg-brand-soft sm:w-72" />
-                    ))}
-                  {m.content &&
-                    (big ? (
-                      <p className="leading-none">
-                        <EmojiText
-                          text={m.content}
-                          emojiClassName={`inline-block ${BIG} align-middle`}
-                        />
-                      </p>
-                    ) : (
-                      <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">
-                        <EmojiText text={m.content} />
-                      </p>
-                    ))}
+                  {m.reply_to && !deleted && (
+                    <button
+                      type="button"
+                      onClick={() => jumpTo(m.reply_to!)}
+                      className={`mb-1 block w-full rounded-lg border-l-2 px-2 py-1 text-left text-[13px] ${
+                        mine ? "border-white/60 bg-white/10" : "border-ink/40 bg-brand-soft"
+                      }`}
+                    >
+                      <span className="block truncate font-semibold">
+                        {target ? who(target) : "Сообщение"}
+                      </span>
+                      <span className="block truncate opacity-80">{snippet(target)}</span>
+                    </button>
+                  )}
+
+                  {deleted ? (
+                    <p className={`text-[15px] italic ${mine ? "text-white/70" : "text-muted"}`}>
+                      Сообщение удалено
+                    </p>
+                  ) : (
+                    <>
+                      {m.image_path &&
+                        (url ? (
+                          <button
+                            type="button"
+                            data-msg-img={m.id}
+                            onClick={() => openImage(url, m.id)}
+                            className="block cursor-zoom-in"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={url}
+                              alt=""
+                              onLoad={stickToBottom}
+                              className="mb-1 max-h-72 w-64 max-w-full rounded-xl object-cover sm:w-72"
+                            />
+                          </button>
+                        ) : (
+                          <div className="mb-1 h-40 w-64 max-w-full animate-pulse rounded-xl bg-brand-soft sm:w-72" />
+                        ))}
+                      {m.content &&
+                        (big ? (
+                          <p className="leading-none">
+                            <EmojiText
+                              text={m.content}
+                              emojiClassName={`inline-block ${BIG} align-middle`}
+                            />
+                          </p>
+                        ) : (
+                          <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">
+                            <EmojiText text={m.content} />
+                          </p>
+                        ))}
+                    </>
+                  )}
+
                   <p
                     className={`flex items-center justify-end gap-1 text-[11px] leading-tight ${
                       mine && !big ? "text-white/60" : "text-muted"
                     }`}
                   >
+                    {m.edited_at && !deleted && <span>изменено</span>}
                     {clock(m.created_at)}
                     {mine &&
                       (m.read_at ? (
@@ -470,6 +751,30 @@ export default function ChatPage() {
       </div>
 
       <form onSubmit={send} className="px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1">
+        {(replyTo || editing) && (
+          <div className="mb-2 flex items-center gap-2 rounded-xl border border-line bg-white px-3 py-2">
+            {editing ? (
+              <Pencil size={16} className="shrink-0 text-muted" />
+            ) : (
+              <Reply size={16} className="shrink-0 text-muted" />
+            )}
+            <div className="min-w-0 flex-1 text-sm">
+              <p className="truncate font-semibold">
+                {editing ? "Редактирование" : `Ответ: ${who(replyTo!)}`}
+              </p>
+              <p className="truncate text-muted">{snippet(editing ?? replyTo ?? undefined)}</p>
+            </div>
+            <button
+              type="button"
+              onClick={cancelCompose}
+              aria-label="Отмена"
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted transition hover:bg-brand-soft hover:text-ink"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
+
         {preview && (
           <div className="relative mb-2 inline-block rounded-xl border border-line bg-white p-1.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -491,8 +796,9 @@ export default function ChatPage() {
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
+            disabled={!!editing}
             aria-label="Добавить картинку"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted transition hover:bg-brand-soft hover:text-ink"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted transition hover:bg-brand-soft hover:text-ink disabled:opacity-40"
           >
             <ImagePlus size={22} />
           </button>
@@ -510,8 +816,13 @@ export default function ChatPage() {
               setText(e.target.value);
               e.target.style.height = "auto";
               e.target.style.height = `${e.target.scrollHeight}px`;
+              if (!editing && e.target.value) notifyTyping();
             }}
             onKeyDown={(e) => {
+              if (e.key === "Escape" && (replyTo || editing)) {
+                cancelCompose();
+                return;
+              }
               if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(pointer: fine)").matches) {
                 e.preventDefault();
                 send();
@@ -519,11 +830,11 @@ export default function ChatPage() {
             }}
           />
           <button
-            disabled={sending || (!text.trim() && !file)}
-            aria-label="Отправить"
+            disabled={sending || !canSend}
+            aria-label={editing ? "Сохранить" : "Отправить"}
             className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-white transition hover:bg-brand-hover active:scale-95 disabled:opacity-40"
           >
-            <Send size={18} />
+            {editing ? <Check size={18} /> : <Send size={18} />}
           </button>
         </div>
 
@@ -539,6 +850,20 @@ export default function ChatPage() {
           }}
         />
       </form>
+
+      {menu && menuMsg && (
+        <MessageMenu
+          x={menu.x}
+          y={menu.y}
+          mine={menuMsg.sender_id === me.id}
+          canCopy={!!menuMsg.content}
+          onReply={() => startReply(menuMsg)}
+          onCopy={() => copyText(menuMsg)}
+          onEdit={() => startEdit(menuMsg)}
+          onDelete={() => removeMessage(menuMsg)}
+          onClose={() => setMenu(null)}
+        />
+      )}
 
       {giftOpen && <GiftModal giftId={giftOpen} onClose={() => setGiftOpen(null)} />}
 

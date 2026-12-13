@@ -8,6 +8,7 @@ import { useMe } from "@/components/MeContext";
 import Avatar from "@/components/Avatar";
 import { timeAgo } from "@/lib/posts";
 import { ConversationItem } from "@/lib/messages";
+import { ListSkeleton } from "@/components/Skeleton";
 
 type Notif = {
   id: string;
@@ -128,7 +129,7 @@ export default function NotificationsPage() {
       </div>
 
       {error && <p className="text-sm text-red-500">{error}</p>}
-      {loading && <p className="py-8 text-center text-muted">Загрузка...</p>}
+      {loading && <ListSkeleton />}
       {!loading && items.length === 0 && chats.length === 0 && (
         <p className="py-10 text-center text-muted">Пока ничего нового.</p>
       )}
