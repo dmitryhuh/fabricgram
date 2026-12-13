@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { ArrowLeft, Check, CheckCheck, ImagePlus, Pencil, Reply, Send, X } from "lucide-react";
+import { ArrowLeft, Check, CheckCheck, ImagePlus, Pencil, Reply, Send, Trash2, X } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { useMe } from "@/components/MeContext";
 import Avatar from "@/components/Avatar";
@@ -655,7 +655,7 @@ export default function ChatPage() {
           return (
             <div key={m.id} data-msg={m.id}>
               {dayChip}
-              <div className={`flex ${mine ? "justify-end" : "justify-start"} ${first ? "mt-2" : "mt-0.5"}`}>
+              <div className={`flex ${deleted ? "justify-center" : mine ? "justify-end" : "justify-start"} ${first ? "mt-2" : "mt-0.5"}`}>
                 <div
                   onContextMenu={(e) => openMenu(e, m)}
                   onTouchStart={(e) => pressStart(e, m)}
@@ -663,15 +663,19 @@ export default function ChatPage() {
                   onTouchEnd={pressEnd}
                   onTouchCancel={pressEnd}
                   style={{ WebkitTouchCallout: "none" }}
-                  className={`max-w-[80%] rounded-2xl [@media(pointer:coarse)]:select-none ${
-                    big ? "px-1" : "px-3 py-1.5"
-                  } ${
-                    big
-                      ? ""
-                      : mine
-                      ? `bg-ink text-white ${last ? "rounded-br-sm" : ""}`
-                      : `border border-line bg-white ${last ? "rounded-bl-sm" : ""}`
-                  }`}
+                  className={
+                    deleted
+                      ? "flex items-center gap-2 rounded-lg px-3 py-1.5 text-muted"
+                      : `max-w-[80%] rounded-2xl [@media(pointer:coarse)]:select-none ${
+                          big ? "px-1" : "px-3 py-1.5"
+                        } ${
+                          big
+                            ? ""
+                            : mine
+                            ? `bg-ink text-white ${last ? "rounded-br-sm" : ""}`
+                            : `border border-line bg-white ${last ? "rounded-bl-sm" : ""}`
+                        }`
+                  }
                 >
                   {m.reply_to && !deleted && (
                     <button
@@ -689,9 +693,12 @@ export default function ChatPage() {
                   )}
 
                   {deleted ? (
-                    <p className={`text-[15px] italic ${mine ? "text-white/70" : "text-muted"}`}>
-                      Сообщение удалено
-                    </p>
+                    <>
+                      <Trash2 size={15} className="shrink-0 opacity-60" />
+                      <span className="text-[13px] italic">
+                        Сообщение удалено
+                      </span>
+                    </>
                   ) : (
                     <>
                       {m.image_path &&
