@@ -655,7 +655,7 @@ export default function ChatPage() {
           return (
             <div key={m.id} data-msg={m.id}>
               {dayChip}
-              <div className={`flex ${deleted ? "justify-center" : mine ? "justify-end" : "justify-start"} ${first ? "mt-2" : "mt-0.5"}`}>
+              <div className={`flex ${mine ? "justify-end" : "justify-start"} ${first ? "mt-2" : "mt-0.5"}`}>
                 <div
                   onContextMenu={(e) => openMenu(e, m)}
                   onTouchStart={(e) => pressStart(e, m)}
@@ -665,7 +665,9 @@ export default function ChatPage() {
                   style={{ WebkitTouchCallout: "none" }}
                   className={
                     deleted
-                      ? "flex items-center gap-2 rounded-lg px-3 py-1.5 text-muted"
+                      ? `flex items-center gap-2 rounded-lg px-3 py-1.5 text-muted ${
+                          mine ? "justify-end" : "justify-start"
+                        }`
                       : `max-w-[80%] rounded-2xl [@media(pointer:coarse)]:select-none ${
                           big ? "px-1" : "px-3 py-1.5"
                         } ${
@@ -693,12 +695,12 @@ export default function ChatPage() {
                   )}
 
                   {deleted ? (
-                    <>
-                      <Trash2 size={15} className="shrink-0 opacity-60" />
+                    <div className="flex items-center gap-2">
+                      <Trash2 size={14} className="shrink-0 opacity-60" />
                       <span className="text-[13px] italic">
                         Сообщение удалено
                       </span>
-                    </>
+                    </div>
                   ) : (
                     <>
                       {m.image_path &&
