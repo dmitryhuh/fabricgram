@@ -655,7 +655,11 @@ export default function ChatPage() {
           return (
             <div key={m.id} data-msg={m.id}>
               {dayChip}
-              <div className={`flex ${mine ? "justify-end" : "justify-start"} ${first ? "mt-2" : "mt-0.5"}`}>
+              <div
+                className={`flex ${mine ? "justify-end" : "justify-start"} ${
+                  deleted ? "my-3" : first ? "mt-2" : "mt-0.5"
+                }`}
+              >
                 <div
                   onContextMenu={(e) => openMenu(e, m)}
                   onTouchStart={(e) => pressStart(e, m)}
@@ -740,12 +744,16 @@ export default function ChatPage() {
 
                   <p
                     className={`flex items-center justify-end gap-1 text-[11px] leading-tight ${
-                      mine && !big ? "text-white/60" : "text-muted"
+                      deleted
+                        ? "text-muted"
+                        : mine && !big
+                          ? "text-white/60"
+                          : "text-muted"
                     }`}
                   >
                     {m.edited_at && !deleted && <span>изменено</span>}
                     {clock(m.created_at)}
-                    {mine &&
+                    {mine && !deleted &&
                       (m.read_at ? (
                         <CheckCheck size={14} aria-label="Прочитано" />
                       ) : (
